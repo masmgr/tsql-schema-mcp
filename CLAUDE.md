@@ -41,28 +41,31 @@ Operates as an MCP server over the stdio transport, providing read-only SQL Serv
 ### Layer Structure
 
 - **Program.cs** — Entry point. Configures services and the MCP server using Generic Host + DI. Connection string resolution order: `--connection-string` argument > `TSQL_SCHEMA_MCP_CONNECTION_STRING` environment variable.
-- **Tools/** — MCP tool definitions. Static classes auto-registered via `[McpServerToolType]` / `[McpServerTool]` attributes. Each tool receives `DatabaseConnectionFactory` through DI and queries `sys.*` catalog views directly using Dapper.
+- **Tools/** — MCP tool definitions. Static classes auto-registered via `[McpServerToolType]` / `[McpServerTool]` attributes. Each tool receives `DatabaseConnectionFactory` through DI and queries `sys.*` catalog views using `SafeQueryAsync` / `SafeQueryFirstOrDefaultAsync` (exception-sanitized Dapper wrappers).
 - **Services/DatabaseConnectionFactory** — Factory that holds the connection string and creates `IDbConnection` instances. Registered as a singleton.
+- **Services/DbConnectionExtensions** — Extension methods wrapping Dapper calls with exception sanitization to prevent connection string leakage.
+- **Helpers/DefinitionTruncator** — Truncates large SQL definitions by line count (used by `maxLines` parameter).
+- **Helpers/ResultLimiter** — Limits result sets and adds truncation metadata (used by `top` parameter).
 - **Models/** — POCOs that map Dapper query results. Serialized to JSON as tool return values.
 
 ### MCP Tools
 
 | Tool Name | Class | Description |
 |-----------|-------|-------------|
-| `list_tables` | TableTools | List tables and views (schema/keyword filter) |
+| `list_tables` | TableTools | List tables and views (schema/keyword/top filter) |
 | `describe_table` | TableTools | Column details (type, PK, default value, extended properties, etc.) |
 | `list_relationships` | RelationshipTools | Foreign key relationships (bidirectional) |
 | `list_indexes` | IndexTools | Index information |
-| `search_columns` | ColumnSearchTools | Keyword search for column names across all tables |
-| `list_procedures` | ProcedureTools | List stored procedures (schema/keyword filter) |
+| `search_columns` | ColumnSearchTools | Keyword search for column names across all tables (top filter) |
+| `list_procedures` | ProcedureTools | List stored procedures (schema/keyword/top filter) |
 | `describe_procedure` | ProcedureTools | Stored procedure parameter details |
-| `list_functions` | FunctionTools | List user-defined functions (schema/keyword filter) |
+| `list_functions` | FunctionTools | List user-defined functions (schema/keyword/top filter) |
 | `describe_function` | FunctionTools | User-defined function metadata and parameter details |
-| `list_schemas` | SchemaTools | List schemas (keyword filter) |
-| `describe_view` | ViewTools | View SQL definition and metadata |
-| `list_triggers` | TriggerTools | List DML triggers (table/keyword filter) |
-| `describe_trigger` | TriggerTools | Trigger definition and metadata |
-| `get_object_definition` | ObjectDefinitionTools | SQL definition of any programmable object |
+| `list_schemas` | SchemaTools | List schemas (keyword/top filter) |
+| `describe_view` | ViewTools | View SQL definition and metadata (maxLines truncation) |
+| `list_triggers` | TriggerTools | List DML triggers (table/keyword/top filter) |
+| `describe_trigger` | TriggerTools | Trigger definition and metadata (maxLines truncation) |
+| `get_object_definition` | ObjectDefinitionTools | SQL definition of any programmable object (maxLines truncation) |
 
 ### Test Structure
 

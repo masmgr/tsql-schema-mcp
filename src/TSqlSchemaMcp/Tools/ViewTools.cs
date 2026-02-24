@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Dapper;
 using ModelContextProtocol.Server;
+using TSqlSchemaMcp.Helpers;
 using TSqlSchemaMcp.Models;
 using TSqlSchemaMcp.Services;
 
@@ -29,21 +29,43 @@ public static class ViewTools
         """;
 
     [McpServerTool(Name = "describe_view", ReadOnly = true),
-     Description("Get the SQL definition and metadata of a view. Use describe_table or describe_columns for column information.")]
+     Description("Get the SQL definition and metadata of a view. Use describe_table or describe_columns for column information. Use maxLines to limit large definitions.")]
     public static async Task<string> DescribeView(
         DatabaseConnectionFactory dbFactory,
         [Description("View name, optionally schema-qualified (e.g., 'ActiveProducts' or 'dbo.ActiveProducts').")]
-        string view)
+        string view,
+        [Description("Optional maximum number of lines to return from the definition. When the definition exceeds this limit, a 'truncated' field indicates the total line count.")]
+        int? maxLines = null)
     {
         if (!TableTools.TryParseTableName(view, out var schemaName, out var viewName, out var error))
             return JsonSerializer.Serialize(new { error }, JsonOptions);
 
         using var connection = dbFactory.CreateConnection();
-        var result = await connection.QueryFirstOrDefaultAsync<ViewDefinitionInfo>(
+        var result = await connection.SafeQueryFirstOrDefaultAsync<ViewDefinitionInfo>(
             DescribeViewSql, new { SchemaName = schemaName, ViewName = viewName });
 
         if (result is null)
             return JsonSerializer.Serialize(new { error = $"View '{view}' not found." }, JsonOptions);
+
+        if (maxLines is > 0 && result.Definition is not null)
+        {
+            var (definition, totalLines, isTruncated) = DefinitionTruncator.Truncate(result.Definition, maxLines.Value);
+            if (isTruncated)
+            {
+                return JsonSerializer.Serialize(new
+                {
+                    result.SchemaName,
+                    result.ViewName,
+                    result.CreateDate,
+                    result.ModifyDate,
+                    result.IsSchemabound,
+                    Definition = definition,
+                    Truncated = true,
+                    TotalLines = totalLines,
+                    ReturnedLines = maxLines.Value
+                }, JsonOptions);
+            }
+        }
 
         return JsonSerializer.Serialize(result, JsonOptions);
     }

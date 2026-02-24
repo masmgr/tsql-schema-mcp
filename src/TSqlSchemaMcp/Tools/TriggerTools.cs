@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Dapper;
 using ModelContextProtocol.Server;
+using TSqlSchemaMcp.Helpers;
 using TSqlSchemaMcp.Models;
 using TSqlSchemaMcp.Services;
 
@@ -63,13 +63,15 @@ public static class TriggerTools
         """;
 
     [McpServerTool(Name = "list_triggers", ReadOnly = true),
-     Description("List DML triggers in the database. Optionally filter by table name, schema name, and/or keyword in the trigger name.")]
+     Description("List DML triggers in the database. Optionally filter by table name, schema name, and/or keyword in the trigger name. Use top to limit the number of results.")]
     public static async Task<string> ListTriggers(
         DatabaseConnectionFactory dbFactory,
         [Description("Optional table name, optionally schema-qualified (e.g., 'Orders' or 'dbo.Orders'). When provided, lists only triggers on that table.")]
         string? table = null,
         [Description("Optional keyword to search in trigger names. Partial match using database collation rules.")]
-        string? keyword = null)
+        string? keyword = null,
+        [Description("Optional maximum number of results to return.")]
+        int? top = null)
     {
         string? schemaName = null;
         string? tableName = null;
@@ -84,27 +86,50 @@ public static class TriggerTools
         }
 
         using var connection = dbFactory.CreateConnection();
-        var results = await connection.QueryAsync<TriggerInfo>(
+        var results = await connection.SafeQueryAsync<TriggerInfo>(
             ListTriggersSql, new { SchemaName = schemaName, TableName = tableName, Keyword = keyword });
-        return JsonSerializer.Serialize(results, JsonOptions);
+        return ResultLimiter.Serialize(results, top, JsonOptions);
     }
 
     [McpServerTool(Name = "describe_trigger", ReadOnly = true),
-     Description("Get the SQL definition and metadata of a DML trigger.")]
+     Description("Get the SQL definition and metadata of a DML trigger. Use maxLines to limit large definitions.")]
     public static async Task<string> DescribeTrigger(
         DatabaseConnectionFactory dbFactory,
         [Description("Trigger name, optionally schema-qualified (e.g., 'trg_Orders_Insert' or 'dbo.trg_Orders_Insert'). The schema refers to the parent table's schema.")]
-        string trigger)
+        string trigger,
+        [Description("Optional maximum number of lines to return from the definition. When the definition exceeds this limit, a 'truncated' field indicates the total line count.")]
+        int? maxLines = null)
     {
         if (!TableTools.TryParseTableName(trigger, out var schemaName, out var triggerName, out var error))
             return JsonSerializer.Serialize(new { error }, JsonOptions);
 
         using var connection = dbFactory.CreateConnection();
-        var result = await connection.QueryFirstOrDefaultAsync<TriggerDetailInfo>(
+        var result = await connection.SafeQueryFirstOrDefaultAsync<TriggerDetailInfo>(
             DescribeTriggerSql, new { SchemaName = schemaName, TriggerName = triggerName });
 
         if (result is null)
             return JsonSerializer.Serialize(new { error = $"Trigger '{trigger}' not found." }, JsonOptions);
+
+        if (maxLines is > 0 && result.Definition is not null)
+        {
+            var (definition, totalLines, isTruncated) = DefinitionTruncator.Truncate(result.Definition, maxLines.Value);
+            if (isTruncated)
+            {
+                return JsonSerializer.Serialize(new
+                {
+                    result.TriggerName,
+                    result.SchemaName,
+                    result.TableName,
+                    result.TriggerType,
+                    result.Events,
+                    result.IsEnabled,
+                    Definition = definition,
+                    Truncated = true,
+                    TotalLines = totalLines,
+                    ReturnedLines = maxLines.Value
+                }, JsonOptions);
+            }
+        }
 
         return JsonSerializer.Serialize(result, JsonOptions);
     }

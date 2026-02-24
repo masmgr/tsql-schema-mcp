@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Dapper;
 using ModelContextProtocol.Server;
+using TSqlSchemaMcp.Helpers;
 using TSqlSchemaMcp.Models;
 using TSqlSchemaMcp.Services;
 
@@ -45,13 +45,15 @@ public static class FunctionTools
         """;
 
     [McpServerTool(Name = "list_functions", ReadOnly = true),
-     Description("List user-defined functions in the database (scalar, inline table-valued, multi-statement table-valued), optionally filtered by schema name and/or keyword in the function name.")]
+     Description("List user-defined functions in the database (scalar, inline table-valued, multi-statement table-valued), optionally filtered by schema name and/or keyword in the function name. Use top to limit the number of results.")]
     public static async Task<string> ListFunctions(
         DatabaseConnectionFactory dbFactory,
         [Description("Optional schema name to filter by (e.g., 'dbo', 'sales'). Matching behavior follows the database collation.")]
         string? schema = null,
         [Description("Optional keyword to search in function names. Partial match using database collation rules.")]
-        string? keyword = null)
+        string? keyword = null,
+        [Description("Optional maximum number of results to return.")]
+        int? top = null)
     {
         const string sql = """
             SELECT
@@ -96,8 +98,8 @@ public static class FunctionTools
             """;
 
         using var connection = dbFactory.CreateConnection();
-        var results = await connection.QueryAsync<FunctionInfo>(sql, new { Schema = schema, Keyword = keyword });
-        return JsonSerializer.Serialize(results, JsonOptions);
+        var results = await connection.SafeQueryAsync<FunctionInfo>(sql, new { Schema = schema, Keyword = keyword });
+        return ResultLimiter.Serialize(results, top, JsonOptions);
     }
 
     [McpServerTool(Name = "describe_function", ReadOnly = true),
@@ -177,11 +179,11 @@ public static class FunctionTools
 
         using var connection = dbFactory.CreateConnection();
 
-        var meta = await connection.QueryFirstOrDefaultAsync<FunctionInfo>(metaSql, new { SchemaName = schemaName, FunctionName = functionName });
+        var meta = await connection.SafeQueryFirstOrDefaultAsync<FunctionInfo>(metaSql, new { SchemaName = schemaName, FunctionName = functionName });
         if (meta is null)
             return JsonSerializer.Serialize(new { error = $"User-defined function '{function}' not found." }, JsonOptions);
 
-        var parameters = await connection.QueryAsync<ParameterInfo>(DescribeFunctionParamsSql, new { SchemaName = schemaName, FunctionName = functionName });
+        var parameters = await connection.SafeQueryAsync<ParameterInfo>(DescribeFunctionParamsSql, new { SchemaName = schemaName, FunctionName = functionName });
 
         var result = new FunctionDetailResult
         {
@@ -190,13 +192,13 @@ public static class FunctionTools
             FunctionType = meta.FunctionType,
             ReturnType = meta.ReturnType,
             Description = meta.Description,
-            Parameters = parameters.AsList()
+            Parameters = parameters.ToList()
         };
 
         if (meta.FunctionType is "INLINE_TABLE_VALUED" or "MULTI_STATEMENT_TABLE_VALUED")
         {
-            var columns = await connection.QueryAsync<FunctionColumnInfo>(columnsSql, new { SchemaName = schemaName, FunctionName = functionName });
-            result.Columns = columns.AsList();
+            var columns = await connection.SafeQueryAsync<FunctionColumnInfo>(columnsSql, new { SchemaName = schemaName, FunctionName = functionName });
+            result.Columns = columns.ToList();
         }
 
         return JsonSerializer.Serialize(result, JsonOptions);

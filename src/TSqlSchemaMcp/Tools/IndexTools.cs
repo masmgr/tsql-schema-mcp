@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Dapper;
 using ModelContextProtocol.Server;
 using TSqlSchemaMcp.Models;
 using TSqlSchemaMcp.Services;
@@ -60,7 +59,7 @@ public static class IndexTools
             """;
 
         using var connection = dbFactory.CreateConnection();
-        var results = await connection.QueryAsync<IndexInfo>(sql, new { SchemaName = schemaName, TableName = tableName });
+        var results = await connection.SafeQueryAsync<IndexInfo>(sql, new { SchemaName = schemaName, TableName = tableName });
         return JsonSerializer.Serialize(results, JsonOptions);
     }
 }

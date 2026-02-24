@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Dapper;
 using ModelContextProtocol.Server;
+using TSqlSchemaMcp.Helpers;
 using TSqlSchemaMcp.Models;
 using TSqlSchemaMcp.Services;
 
@@ -52,17 +52,19 @@ public static class TableTools
         """;
 
     [McpServerTool(Name = "list_tables", ReadOnly = true),
-     Description("List tables and views in the database, optionally filtered by schema name and/or keyword in the table name. Matching behavior follows the database collation.")]
+     Description("List tables and views in the database, optionally filtered by schema name and/or keyword in the table name. Matching behavior follows the database collation. Use top to limit the number of results.")]
     public static async Task<string> ListTables(
         DatabaseConnectionFactory dbFactory,
         [Description("Optional schema name to filter by (e.g., 'dbo', 'sales'). Matching behavior follows the database collation.")]
         string? schema = null,
         [Description("Optional keyword to search in table names. Partial match using database collation rules.")]
-        string? keyword = null)
+        string? keyword = null,
+        [Description("Optional maximum number of results to return.")]
+        int? top = null)
     {
         using var connection = dbFactory.CreateConnection();
-        var results = await connection.QueryAsync<TableInfo>(ListTablesSql, new { Schema = schema, Keyword = keyword });
-        return JsonSerializer.Serialize(results, JsonOptions);
+        var results = await connection.SafeQueryAsync<TableInfo>(ListTablesSql, new { Schema = schema, Keyword = keyword });
+        return ResultLimiter.Serialize(results, top, JsonOptions);
     }
 
     internal const string DescribeTableColumnsSql = """
@@ -165,7 +167,7 @@ public static class TableTools
             return JsonSerializer.Serialize(new { error }, JsonOptions);
 
         using var connection = dbFactory.CreateConnection();
-        var columns = await connection.QueryAsync<ColumnSummary>(
+        var columns = await connection.SafeQueryAsync<ColumnSummary>(
             DescribeTableColumnsSql, new { SchemaName = schemaName, TableName = tableName });
 
         if (!columns.Any())
@@ -173,10 +175,10 @@ public static class TableTools
 
         var result = new TableSummary
         {
-            Columns = columns.AsList()
+            Columns = columns.ToList()
         };
 
-        var constraintRows = await connection.QueryAsync<ConstraintRow>(
+        var constraintRows = await connection.SafeQueryAsync<ConstraintRow>(
             DescribeTableConstraintsSql, new { SchemaName = schemaName, TableName = tableName });
 
         foreach (var group in constraintRows.GroupBy(r => r.IndexName))
@@ -208,7 +210,7 @@ public static class TableTools
             return JsonSerializer.Serialize(new { error }, JsonOptions);
 
         using var connection = dbFactory.CreateConnection();
-        var results = await connection.QueryAsync<ColumnInfo>(
+        var results = await connection.SafeQueryAsync<ColumnInfo>(
             DescribeColumnsSql, new { SchemaName = schemaName, TableName = tableName });
 
         if (!results.Any())

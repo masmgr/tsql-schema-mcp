@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-02-25
+
+### Added
+
+- `maxLines` parameter for `get_object_definition`, `describe_view`, and `describe_trigger` to truncate large SQL definitions and prevent LLM context overflow
+- `top` parameter for `list_tables`, `list_procedures`, `list_functions`, `list_schemas`, `list_triggers`, and `search_columns` to limit result count
+- Exception sanitization layer (`DbConnectionExtensions`) to prevent connection string leakage through error messages
+- Security Notes section in README with connection string handling best practices
+- Recommended Workflow section in README for AI assistant usage guidance
+
+### Changed
+
+- All database queries now use sanitized exception handling (`SafeQueryAsync` / `SafeQueryFirstOrDefaultAsync`)
+
 ## [0.1.0] - 2026-02-25
 
 ### Added

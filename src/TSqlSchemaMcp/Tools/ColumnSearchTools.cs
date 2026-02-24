@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Dapper;
 using ModelContextProtocol.Server;
+using TSqlSchemaMcp.Helpers;
 using TSqlSchemaMcp.Models;
 using TSqlSchemaMcp.Services;
 
@@ -13,11 +13,13 @@ public static class ColumnSearchTools
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     [McpServerTool(Name = "search_columns", ReadOnly = true),
-     Description("Search for columns across all tables by name pattern. Useful for finding all columns containing a keyword like 'Customer', 'Email', 'Price', etc.")]
+     Description("Search for columns across all tables by name pattern. Useful for finding all columns containing a keyword like 'Customer', 'Email', 'Price', etc. Use top to limit the number of results.")]
     public static async Task<string> SearchColumns(
         DatabaseConnectionFactory dbFactory,
         [Description("Keyword to search for in column names. Partial match using database collation rules (e.g., 'customer' may find 'CustomerID', 'CustomerName', etc.).")]
-        string keyword)
+        string keyword,
+        [Description("Optional maximum number of results to return.")]
+        int? top = null)
     {
         if (string.IsNullOrWhiteSpace(keyword))
             return JsonSerializer.Serialize(new { error = "Keyword is required." }, JsonOptions);
@@ -54,7 +56,7 @@ public static class ColumnSearchTools
             """;
 
         using var connection = dbFactory.CreateConnection();
-        var results = await connection.QueryAsync<ColumnSearchResult>(sql, new { Keyword = normalizedKeyword });
-        return JsonSerializer.Serialize(results, JsonOptions);
+        var results = await connection.SafeQueryAsync<ColumnSearchResult>(sql, new { Keyword = normalizedKeyword });
+        return ResultLimiter.Serialize(results, top, JsonOptions);
     }
 }

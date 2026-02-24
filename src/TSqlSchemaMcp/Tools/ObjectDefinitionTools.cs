@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Dapper;
 using ModelContextProtocol.Server;
+using TSqlSchemaMcp.Helpers;
 using TSqlSchemaMcp.Models;
 using TSqlSchemaMcp.Services;
 
@@ -34,23 +34,43 @@ public static class ObjectDefinitionTools
         """;
 
     [McpServerTool(Name = "get_object_definition", ReadOnly = true),
-     Description("Get the SQL definition of any programmable database object (view, stored procedure, function, or trigger). Returns the object type and full CREATE statement.")]
+     Description("Get the SQL definition of any programmable database object (view, stored procedure, function, or trigger). Returns the object type and full CREATE statement. Use maxLines to limit large definitions.")]
     public static async Task<string> GetObjectDefinition(
         DatabaseConnectionFactory dbFactory,
         [Description("Object name, optionally schema-qualified (e.g., 'MyView' or 'dbo.MyProcedure' or 'sales.CalculateTotal').")]
-        string name)
+        string name,
+        [Description("Optional maximum number of lines to return from the definition. When the definition exceeds this limit, a 'truncated' field indicates the total line count.")]
+        int? maxLines = null)
     {
         if (!TableTools.TryParseTableName(name, out var schemaName, out var objectName, out var error))
             return JsonSerializer.Serialize(new { error }, JsonOptions);
 
         using var connection = dbFactory.CreateConnection();
-        var result = await connection.QueryFirstOrDefaultAsync<ObjectDefinitionInfo>(
+        var result = await connection.SafeQueryFirstOrDefaultAsync<ObjectDefinitionInfo>(
             GetObjectDefinitionSql, new { SchemaName = schemaName, ObjectName = objectName });
 
         if (result is null)
             return JsonSerializer.Serialize(
                 new { error = $"Programmable object '{name}' not found. Supported types: VIEW, PROCEDURE, FUNCTION, TRIGGER." },
                 JsonOptions);
+
+        if (maxLines is > 0 && result.Definition is not null)
+        {
+            var (definition, totalLines, isTruncated) = DefinitionTruncator.Truncate(result.Definition, maxLines.Value);
+            if (isTruncated)
+            {
+                return JsonSerializer.Serialize(new
+                {
+                    result.SchemaName,
+                    result.ObjectName,
+                    result.ObjectType,
+                    Definition = definition,
+                    Truncated = true,
+                    TotalLines = totalLines,
+                    ReturnedLines = maxLines.Value
+                }, JsonOptions);
+            }
+        }
 
         return JsonSerializer.Serialize(result, JsonOptions);
     }

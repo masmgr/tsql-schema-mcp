@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Dapper;
 using ModelContextProtocol.Server;
+using TSqlSchemaMcp.Helpers;
 using TSqlSchemaMcp.Models;
 using TSqlSchemaMcp.Services;
 
@@ -13,11 +13,13 @@ public static class SchemaTools
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     [McpServerTool(Name = "list_schemas", ReadOnly = true),
-     Description("List all schemas in the database, optionally filtered by keyword in the schema name. Returns schema name and owner.")]
+     Description("List all schemas in the database, optionally filtered by keyword in the schema name. Returns schema name and owner. Use top to limit the number of results.")]
     public static async Task<string> ListSchemas(
         DatabaseConnectionFactory dbFactory,
         [Description("Optional keyword to search in schema names. Partial match using database collation rules.")]
-        string? keyword = null)
+        string? keyword = null,
+        [Description("Optional maximum number of results to return.")]
+        int? top = null)
     {
         const string sql = """
             SELECT
@@ -32,7 +34,7 @@ public static class SchemaTools
             """;
 
         using var connection = dbFactory.CreateConnection();
-        var results = await connection.QueryAsync<SchemaInfo>(sql, new { Keyword = keyword });
-        return JsonSerializer.Serialize(results, JsonOptions);
+        var results = await connection.SafeQueryAsync<SchemaInfo>(sql, new { Keyword = keyword });
+        return ResultLimiter.Serialize(results, top, JsonOptions);
     }
 }

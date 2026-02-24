@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Dapper;
 using ModelContextProtocol.Server;
+using TSqlSchemaMcp.Helpers;
 using TSqlSchemaMcp.Models;
 using TSqlSchemaMcp.Services;
 
@@ -43,13 +43,15 @@ public static class ProcedureTools
         """;
 
     [McpServerTool(Name = "list_procedures", ReadOnly = true),
-     Description("List stored procedures in the database, optionally filtered by schema name and/or keyword in the procedure name.")]
+     Description("List stored procedures in the database, optionally filtered by schema name and/or keyword in the procedure name. Use top to limit the number of results.")]
     public static async Task<string> ListProcedures(
         DatabaseConnectionFactory dbFactory,
         [Description("Optional schema name to filter by (e.g., 'dbo', 'sales'). Matching behavior follows the database collation.")]
         string? schema = null,
         [Description("Optional keyword to search in procedure names. Partial match using database collation rules.")]
-        string? keyword = null)
+        string? keyword = null,
+        [Description("Optional maximum number of results to return.")]
+        int? top = null)
     {
         const string sql = """
             SELECT
@@ -69,8 +71,8 @@ public static class ProcedureTools
             """;
 
         using var connection = dbFactory.CreateConnection();
-        var results = await connection.QueryAsync<ProcedureInfo>(sql, new { Schema = schema, Keyword = keyword });
-        return JsonSerializer.Serialize(results, JsonOptions);
+        var results = await connection.SafeQueryAsync<ProcedureInfo>(sql, new { Schema = schema, Keyword = keyword });
+        return ResultLimiter.Serialize(results, top, JsonOptions);
     }
 
     [McpServerTool(Name = "describe_procedure", ReadOnly = true),
@@ -92,11 +94,11 @@ public static class ProcedureTools
 
         using var connection = dbFactory.CreateConnection();
 
-        int? exists = await connection.QueryFirstOrDefaultAsync<int?>(existsSql, new { SchemaName = schemaName, ProcedureName = procedureName });
+        int? exists = await connection.SafeQueryFirstOrDefaultAsync<int?>(existsSql, new { SchemaName = schemaName, ProcedureName = procedureName });
         if (exists is null)
             return JsonSerializer.Serialize(new { error = $"Stored procedure '{procedure}' not found." }, JsonOptions);
 
-        var results = await connection.QueryAsync<ParameterInfo>(DescribeProcedureParamsSql, new { SchemaName = schemaName, ProcedureName = procedureName });
+        var results = await connection.SafeQueryAsync<ParameterInfo>(DescribeProcedureParamsSql, new { SchemaName = schemaName, ProcedureName = procedureName });
         return JsonSerializer.Serialize(results, JsonOptions);
     }
 }

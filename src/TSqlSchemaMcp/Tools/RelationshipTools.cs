@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Text.Json;
-using Dapper;
 using ModelContextProtocol.Server;
 using TSqlSchemaMcp.Models;
 using TSqlSchemaMcp.Services;
@@ -74,7 +73,7 @@ public static class RelationshipTools
             return JsonSerializer.Serialize(new { error }, JsonOptions);
 
         using var connection = dbFactory.CreateConnection();
-        var results = await connection.QueryAsync<RelationshipInfo>(ListRelationshipsSql, new { SchemaName = schemaName, TableName = tableName });
+        var results = await connection.SafeQueryAsync<RelationshipInfo>(ListRelationshipsSql, new { SchemaName = schemaName, TableName = tableName });
         return JsonSerializer.Serialize(results, JsonOptions);
     }
 }
