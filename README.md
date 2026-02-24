@@ -8,7 +8,8 @@ Enables AI assistants to browse database table structures, relationships, indexe
 | Tool | Description |
 |------|-------------|
 | `list_tables` | List tables and views (distinguished by type `BASE TABLE`/`VIEW`, filterable by schema name and keyword; collation follows database collation) |
-| `describe_table` | Column details for a table (type, nullability, PK, default value, identity, computed columns, extended properties, etc.) |
+| `describe_table` | Table summary for SQL query generation and review (column names/types/nullability, primary key, clustered index, unique constraints) |
+| `describe_columns` | Detailed column information for a table or view (data type, nullability, primary key, defaults, identity, computed columns, extended properties) |
 | `list_relationships` | Foreign key relationships for a table (both referencing and referenced directions) |
 | `list_indexes` | Index information for a table (clustered/non-clustered, PK, uniqueness, key columns, included columns, filter expression) |
 | `search_columns` | Keyword search for column names across all tables |
