@@ -5,10 +5,30 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- .NET Tool -->
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>tsql-schema-mcp</ToolCommandName>
+
+    <!-- NuGet Package Metadata -->
+    <PackageId>TSqlSchemaMcp</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>masmgr</Authors>
+    <Description>An MCP server that provides SQL Server schema information to AI assistants.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/masmgr/tsql-schema-mcp</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/masmgr/tsql-schema-mcp.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>mcp;sql-server;schema;ai;dotnet-tool</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="TSqlSchemaMcp.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 
   <ItemGroup>
