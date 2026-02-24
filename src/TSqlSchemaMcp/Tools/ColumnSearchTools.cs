@@ -19,6 +19,11 @@ public static class ColumnSearchTools
         [Description("Keyword to search for in column names. Partial match using database collation rules (e.g., 'customer' may find 'CustomerID', 'CustomerName', etc.).")]
         string keyword)
     {
+        if (string.IsNullOrWhiteSpace(keyword))
+            return JsonSerializer.Serialize(new { error = "Keyword is required." }, JsonOptions);
+
+        string normalizedKeyword = keyword.Trim();
+
         const string sql = """
             SELECT
                 s.name AS SchemaName,
@@ -49,7 +54,7 @@ public static class ColumnSearchTools
             """;
 
         using var connection = dbFactory.CreateConnection();
-        var results = await connection.QueryAsync<ColumnSearchResult>(sql, new { Keyword = keyword });
+        var results = await connection.QueryAsync<ColumnSearchResult>(sql, new { Keyword = normalizedKeyword });
         return JsonSerializer.Serialize(results, JsonOptions);
     }
 }
