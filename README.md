@@ -17,9 +17,30 @@ Enables AI assistants to browse database table structures, relationships, indexe
 | `list_functions` | List user-defined functions (scalar, inline table-valued, multi-statement table-valued; filterable by schema name and keyword; collation follows database collation) |
 | `describe_function` | Details of a user-defined function (type, return type, parameters, output columns for table-valued functions). Does not retrieve T-SQL default value metadata |
 
+## Installation
+
+Install as a .NET global tool:
+
+```bash
+dotnet tool install -g TSqlSchemaMcp
+```
+
+Or as a local tool:
+
+```bash
+dotnet new tool-manifest  # if not already created
+dotnet tool install TSqlSchemaMcp
+```
+
+Then run:
+
+```bash
+tsql-schema-mcp --connection-string "Server=localhost;Database=MyDb;Trusted_Connection=True;TrustServerCertificate=True"
+```
+
 ## Prerequisites
 
-- .NET 8.0 SDK
+- .NET 8.0 SDK (or .NET 8.0 Runtime for tool installation)
 - Access to a SQL Server instance
 
 ## Build
@@ -50,6 +71,24 @@ dotnet run --project src/TSqlSchemaMcp -- --connection-string "Server=localhost;
 ## MCP Client Configuration Example
 
 Claude Desktop (`claude_desktop_config.json`):
+
+Using the installed tool:
+
+```json
+{
+  "mcpServers": {
+    "tsql-schema": {
+      "command": "tsql-schema-mcp",
+      "args": [
+        "--connection-string",
+        "Server=localhost;Database=MyDb;Trusted_Connection=True;TrustServerCertificate=True"
+      ]
+    }
+  }
+}
+```
+
+Using `dotnet run` (for development):
 
 ```json
 {

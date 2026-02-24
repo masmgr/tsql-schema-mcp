@@ -23,6 +23,15 @@ dotnet test src/TSqlSchemaMcp.Tests/TSqlSchemaMcp.Tests.csproj --filter "FullyQu
 
 # Run (connection string via environment variable or --connection-string argument)
 dotnet run --project src/TSqlSchemaMcp -- --connection-string "Server=localhost;Database=MyDb;Trusted_Connection=True;TrustServerCertificate=True"
+
+# Pack as .NET tool
+dotnet pack src/TSqlSchemaMcp/TSqlSchemaMcp.csproj --configuration Release --output ./artifacts
+
+# Install locally for testing
+dotnet tool install --global --add-source ./artifacts TSqlSchemaMcp
+
+# Uninstall
+dotnet tool uninstall -g TSqlSchemaMcp
 ```
 
 ## Architecture
