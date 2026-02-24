@@ -247,35 +247,112 @@ public static class TableTools
             return false;
         }
 
+        string trimmedInput = input.Trim();
         var parts = new List<string>();
-        var current = new System.Text.StringBuilder();
-        bool insideBracket = false;
+        int position = 0;
 
-        foreach (char ch in input.Trim())
+        while (position < trimmedInput.Length)
         {
-            if (ch == '[')
+            while (position < trimmedInput.Length && char.IsWhiteSpace(trimmedInput[position]))
             {
-                insideBracket = true;
-                continue;
+                position++;
             }
 
-            if (ch == ']')
+            if (position >= trimmedInput.Length)
             {
-                insideBracket = false;
-                continue;
+                break;
             }
 
-            if (ch == '.' && !insideBracket)
+            string part;
+
+            if (trimmedInput[position] == '[')
             {
-                parts.Add(current.ToString().Trim());
-                current.Clear();
-                continue;
+                position++;
+                var builder = new System.Text.StringBuilder();
+                bool closedBracket = false;
+
+                while (position < trimmedInput.Length)
+                {
+                    char current = trimmedInput[position];
+                    if (current == ']')
+                    {
+                        closedBracket = true;
+                        position++;
+                        break;
+                    }
+
+                    builder.Append(current);
+                    position++;
+                }
+
+                if (!closedBracket)
+                {
+                    error = $"Invalid object name format: '{input}'.";
+                    return false;
+                }
+
+                part = builder.ToString();
+
+                while (position < trimmedInput.Length && char.IsWhiteSpace(trimmedInput[position]))
+                {
+                    position++;
+                }
+
+                if (position < trimmedInput.Length && trimmedInput[position] != '.')
+                {
+                    error = $"Invalid object name format: '{input}'.";
+                    return false;
+                }
+            }
+            else
+            {
+                int start = position;
+                while (position < trimmedInput.Length && trimmedInput[position] != '.')
+                {
+                    char current = trimmedInput[position];
+                    if (current is '[' or ']')
+                    {
+                        error = $"Invalid object name format: '{input}'.";
+                        return false;
+                    }
+
+                    position++;
+                }
+
+                part = trimmedInput[start..position].Trim();
             }
 
-            current.Append(ch);
+            if (string.IsNullOrWhiteSpace(part))
+            {
+                error = $"Invalid object name format: '{input}'.";
+                return false;
+            }
+
+            parts.Add(part);
+
+            if (position >= trimmedInput.Length)
+            {
+                break;
+            }
+
+            if (trimmedInput[position] != '.')
+            {
+                error = $"Invalid object name format: '{input}'.";
+                return false;
+            }
+
+            position++;
+            while (position < trimmedInput.Length && char.IsWhiteSpace(trimmedInput[position]))
+            {
+                position++;
+            }
+
+            if (position >= trimmedInput.Length)
+            {
+                error = $"Invalid object name format: '{input}'.";
+                return false;
+            }
         }
-
-        parts.Add(current.ToString().Trim());
 
         if (parts.Any(p => string.IsNullOrWhiteSpace(p)))
         {

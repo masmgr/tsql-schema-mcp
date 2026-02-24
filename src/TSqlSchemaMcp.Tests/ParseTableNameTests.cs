@@ -41,6 +41,7 @@ public class ParseTableNameTests
     [InlineData("dbo.")]
     [InlineData(".Orders")]
     [InlineData("db.schema.table.extra")]
+    [InlineData("[dbo].[Order]]History]")]
     public void ParseTableName_InvalidInput_ThrowsArgumentException(string? input)
     {
         Assert.Throws<ArgumentException>(() => TableTools.ParseTableName(input!));
@@ -106,5 +107,19 @@ public class ParseTableNameTests
         Assert.Equal("", schema);
         Assert.Equal("", table);
         Assert.NotNull(error);
+    }
+
+    [Theory]
+    [InlineData("[dbo].[Orders")]
+    [InlineData("[dbo]x.[Orders]")]
+    [InlineData("dbo.Orders]")]
+    [InlineData("db[].[Orders]")]
+    [InlineData("[dbo].[Order]]History]")]
+    public void TryParseTableName_InvalidBracketUsage_ReturnsFalse(string input)
+    {
+        bool result = TableTools.TryParseTableName(input, out _, out _, out var error);
+
+        Assert.False(result);
+        Assert.Contains("Invalid object name format", error);
     }
 }
