@@ -1,0 +1,111 @@
+using TSqlSchemaMcp.Tools;
+using Xunit;
+
+namespace TSqlSchemaMcp.Tests;
+
+public class ToolSqlRegressionTests
+{
+    [Fact]
+    public void ListTablesSql_AggregatesPartitionRowsByObject()
+    {
+        Assert.Contains("SUM(rows) AS [RowCount]", TableTools.ListTablesSql);
+        Assert.Contains("GROUP BY object_id", TableTools.ListTablesSql);
+        Assert.Contains("LEFT JOIN (", TableTools.ListTablesSql);
+    }
+
+    [Fact]
+    public void ListRelationshipsSql_OrdersByConstraintColumnOrdinal()
+    {
+        Assert.Contains("fkc.constraint_column_id AS ConstraintColumnOrdinal", RelationshipTools.ListRelationshipsSql);
+        Assert.Contains("ORDER BY Direction, ConstraintName, ConstraintColumnOrdinal", RelationshipTools.ListRelationshipsSql);
+    }
+
+    [Fact]
+    public void DescribeProcedureParamsSql_DoesNotUseUnreliableDefaultMetadataColumns()
+    {
+        Assert.Contains("CAST(NULL AS BIT) AS HasDefault", ProcedureTools.DescribeProcedureParamsSql);
+        Assert.Contains("CAST(NULL AS NVARCHAR(4000)) AS DefaultValue", ProcedureTools.DescribeProcedureParamsSql);
+        Assert.DoesNotContain("par.has_default_value", ProcedureTools.DescribeProcedureParamsSql);
+        Assert.DoesNotContain("par.default_value", ProcedureTools.DescribeProcedureParamsSql);
+    }
+
+    [Fact]
+    public void DescribeFunctionParamsSql_DoesNotUseUnreliableDefaultMetadataColumns()
+    {
+        Assert.Contains("CAST(NULL AS BIT) AS HasDefault", FunctionTools.DescribeFunctionParamsSql);
+        Assert.Contains("CAST(NULL AS NVARCHAR(4000)) AS DefaultValue", FunctionTools.DescribeFunctionParamsSql);
+        Assert.DoesNotContain("par.has_default_value", FunctionTools.DescribeFunctionParamsSql);
+        Assert.DoesNotContain("par.default_value", FunctionTools.DescribeFunctionParamsSql);
+    }
+
+    [Fact]
+    public void ListTablesSql_IncludesTablesAndViewsUnion()
+    {
+        Assert.Contains("UNION ALL", TableTools.ListTablesSql);
+        Assert.Contains("sys.tables t", TableTools.ListTablesSql);
+        Assert.Contains("sys.views v", TableTools.ListTablesSql);
+    }
+
+    [Fact]
+    public void ListTablesSql_IncludesExtendedProperties()
+    {
+        Assert.Contains("sys.extended_properties ep", TableTools.ListTablesSql);
+        Assert.Contains("MS_Description", TableTools.ListTablesSql);
+    }
+
+    [Fact]
+    public void ListRelationshipsSql_IncludesBothDirections()
+    {
+        Assert.Contains("'Outgoing'", RelationshipTools.ListRelationshipsSql);
+        Assert.Contains("'Incoming'", RelationshipTools.ListRelationshipsSql);
+    }
+
+    [Fact]
+    public void DescribeFunctionParamsSql_FiltersToFunctionTypes()
+    {
+        Assert.Contains("o.type IN ('FN', 'IF', 'TF')", FunctionTools.DescribeFunctionParamsSql);
+    }
+
+    [Fact]
+    public void DescribeFunctionParamsSql_ExcludesReturnParameter()
+    {
+        Assert.Contains("par.parameter_id > 0", FunctionTools.DescribeFunctionParamsSql);
+    }
+
+    [Fact]
+    public void DescribeTableColumnsSql_SelectsNameTypeNullable()
+    {
+        Assert.Contains("c.name AS Name", TableTools.DescribeTableColumnsSql);
+        Assert.Contains("AS Type", TableTools.DescribeTableColumnsSql);
+        Assert.Contains("c.is_nullable AS IsNullable", TableTools.DescribeTableColumnsSql);
+    }
+
+    [Fact]
+    public void DescribeTableColumnsSql_SupportsTablesAndViews()
+    {
+        Assert.Contains("o.type IN ('U', 'V')", TableTools.DescribeTableColumnsSql);
+    }
+
+    [Fact]
+    public void DescribeTableConstraintsSql_IncludesPrimaryKeyAndUniqueAndClustered()
+    {
+        Assert.Contains("i.is_primary_key", TableTools.DescribeTableConstraintsSql);
+        Assert.Contains("i.is_unique", TableTools.DescribeTableConstraintsSql);
+        Assert.Contains("i.type = 1", TableTools.DescribeTableConstraintsSql);
+    }
+
+    [Fact]
+    public void DescribeTableConstraintsSql_ExcludesIncludedColumns()
+    {
+        Assert.Contains("ic.is_included_column = 0", TableTools.DescribeTableConstraintsSql);
+    }
+
+    [Fact]
+    public void DescribeColumnsSql_IncludesDetailedColumnInfo()
+    {
+        Assert.Contains("c.is_identity AS IsIdentity", TableTools.DescribeColumnsSql);
+        Assert.Contains("c.is_computed AS IsComputed", TableTools.DescribeColumnsSql);
+        Assert.Contains("dc.definition AS DefaultValue", TableTools.DescribeColumnsSql);
+        Assert.Contains("MS_Description", TableTools.DescribeColumnsSql);
+    }
+}
