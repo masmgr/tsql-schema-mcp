@@ -1,0 +1,1 @@
+# TSqlSchemaMcp
