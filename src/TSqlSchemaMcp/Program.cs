@@ -48,10 +48,13 @@ builder.Logging.AddConsole(options =>
 });
 
 string? connectionString = null;
-for (int i = 0; i < args.Length - 1; i++)
+for (int i = 0; i < args.Length; i++)
 {
     if (args[i] == "--connection-string")
     {
+        if (i + 1 >= args.Length || args[i + 1].StartsWith("--", StringComparison.Ordinal))
+            throw new InvalidOperationException("Option '--connection-string' requires a value.");
+
         connectionString = args[i + 1];
         break;
     }
