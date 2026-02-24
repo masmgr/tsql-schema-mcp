@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TSqlSchemaMcp/TSqlSchemaMcp.csproj" />
+    <Project Path="src/TSqlSchemaMcp.Tests/TSqlSchemaMcp.Tests.csproj" />
+  </Folder>
+</Solution>
