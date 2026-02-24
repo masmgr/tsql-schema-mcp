@@ -108,4 +108,46 @@ public class ToolSqlRegressionTests
         Assert.Contains("dc.definition AS DefaultValue", TableTools.DescribeColumnsSql);
         Assert.Contains("MS_Description", TableTools.DescribeColumnsSql);
     }
+
+    [Fact]
+    public void DescribeViewSql_JoinsSqlModules()
+    {
+        Assert.Contains("sys.sql_modules m", ViewTools.DescribeViewSql);
+        Assert.Contains("sys.views v", ViewTools.DescribeViewSql);
+        Assert.Contains("IsSchemaBound", ViewTools.DescribeViewSql);
+    }
+
+    [Fact]
+    public void ListTriggersSql_FiltersToTableTriggers()
+    {
+        Assert.Contains("tr.parent_class = 1", TriggerTools.ListTriggersSql);
+    }
+
+    [Fact]
+    public void ListTriggersSql_IncludesEventDetection()
+    {
+        Assert.Contains("ExecIsInsertTrigger", TriggerTools.ListTriggersSql);
+        Assert.Contains("ExecIsUpdateTrigger", TriggerTools.ListTriggersSql);
+        Assert.Contains("ExecIsDeleteTrigger", TriggerTools.ListTriggersSql);
+    }
+
+    [Fact]
+    public void DescribeTriggerSql_IncludesDefinition()
+    {
+        Assert.Contains("m.definition", TriggerTools.DescribeTriggerSql);
+        Assert.Contains("sys.sql_modules m", TriggerTools.DescribeTriggerSql);
+    }
+
+    [Fact]
+    public void GetObjectDefinitionSql_SupportedTypes()
+    {
+        Assert.Contains("'V', 'P', 'FN', 'IF', 'TF', 'TR'", ObjectDefinitionTools.GetObjectDefinitionSql);
+    }
+
+    [Fact]
+    public void GetObjectDefinitionSql_JoinsSqlModules()
+    {
+        Assert.Contains("sys.sql_modules m", ObjectDefinitionTools.GetObjectDefinitionSql);
+        Assert.Contains("sys.objects o", ObjectDefinitionTools.GetObjectDefinitionSql);
+    }
 }

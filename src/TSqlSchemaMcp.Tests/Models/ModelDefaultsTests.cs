@@ -176,4 +176,64 @@ public class ModelDefaultsTests
         Assert.NotNull(result.UniqueConstraints);
         Assert.Empty(result.UniqueConstraints);
     }
+
+    [Fact]
+    public void SchemaInfo_DefaultValues_AreCorrect()
+    {
+        var info = new SchemaInfo();
+
+        Assert.Equal("", info.SchemaName);
+        Assert.Equal("", info.SchemaOwner);
+    }
+
+    [Fact]
+    public void ViewDefinitionInfo_DefaultValues_AreCorrect()
+    {
+        var info = new ViewDefinitionInfo();
+
+        Assert.Equal("", info.SchemaName);
+        Assert.Equal("", info.ViewName);
+        Assert.Equal(default, info.CreateDate);
+        Assert.Equal(default, info.ModifyDate);
+        Assert.False(info.IsSchemabound);
+        Assert.Null(info.Definition);
+    }
+
+    [Fact]
+    public void TriggerInfo_DefaultValues_AreCorrect()
+    {
+        var info = new TriggerInfo();
+
+        Assert.Equal("", info.TriggerName);
+        Assert.Equal("", info.SchemaName);
+        Assert.Equal("", info.TableName);
+        Assert.Equal("", info.TriggerType);
+        Assert.Equal("", info.Events);
+        Assert.False(info.IsEnabled);
+    }
+
+    [Fact]
+    public void TriggerDetailInfo_DefaultValues_AreCorrect()
+    {
+        var info = new TriggerDetailInfo();
+
+        Assert.Equal("", info.TriggerName);
+        Assert.Equal("", info.SchemaName);
+        Assert.Equal("", info.TableName);
+        Assert.Equal("", info.TriggerType);
+        Assert.Equal("", info.Events);
+        Assert.False(info.IsEnabled);
+        Assert.Null(info.Definition);
+    }
+
+    [Fact]
+    public void ObjectDefinitionInfo_DefaultValues_AreCorrect()
+    {
+        var info = new ObjectDefinitionInfo();
+
+        Assert.Equal("", info.SchemaName);
+        Assert.Equal("", info.ObjectName);
+        Assert.Equal("", info.ObjectType);
+        Assert.Null(info.Definition);
+    }
 }

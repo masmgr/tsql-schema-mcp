@@ -17,6 +17,11 @@ Enables AI assistants to browse database table structures, relationships, indexe
 | `describe_procedure` | Parameter details for a stored procedure (name, type, direction). Does not retrieve T-SQL default value metadata |
 | `list_functions` | List user-defined functions (scalar, inline table-valued, multi-statement table-valued; filterable by schema name and keyword; collation follows database collation) |
 | `describe_function` | Details of a user-defined function (type, return type, parameters, output columns for table-valued functions). Does not retrieve T-SQL default value metadata |
+| `list_schemas` | List schemas in the database (filterable by keyword; collation follows database collation) |
+| `describe_view` | SQL definition and metadata of a view (use describe_table/describe_columns for column info) |
+| `list_triggers` | List DML triggers (optionally filtered by table, schema, and keyword) |
+| `describe_trigger` | Trigger definition and metadata (type, events, enabled status, SQL definition) |
+| `get_object_definition` | SQL definition of any programmable object (view, procedure, function, trigger) |
 
 ## Installation
 
@@ -124,7 +129,12 @@ src/TSqlSchemaMcp/
 │   ├── FunctionInfo.cs
 │   ├── ParameterInfo.cs
 │   ├── FunctionColumnInfo.cs
-│   └── FunctionDetailResult.cs
+│   ├── FunctionDetailResult.cs
+│   ├── SchemaInfo.cs
+│   ├── ViewDefinitionInfo.cs
+│   ├── TriggerInfo.cs
+│   ├── TriggerDetailInfo.cs
+│   └── ObjectDefinitionInfo.cs
 ├── Services/
 │   └── DatabaseConnectionFactory.cs   # DB connection factory
 └── Tools/                             # MCP tool definitions
@@ -133,7 +143,11 @@ src/TSqlSchemaMcp/
     ├── IndexTools.cs
     ├── ColumnSearchTools.cs
     ├── ProcedureTools.cs
-    └── FunctionTools.cs
+    ├── FunctionTools.cs
+    ├── SchemaTools.cs
+    ├── ViewTools.cs
+    ├── TriggerTools.cs
+    └── ObjectDefinitionTools.cs
 ```
 
 ## Dependencies

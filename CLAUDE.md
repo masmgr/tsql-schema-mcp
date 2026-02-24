@@ -58,6 +58,11 @@ Operates as an MCP server over the stdio transport, providing read-only SQL Serv
 | `describe_procedure` | ProcedureTools | Stored procedure parameter details |
 | `list_functions` | FunctionTools | List user-defined functions (schema/keyword filter) |
 | `describe_function` | FunctionTools | User-defined function metadata and parameter details |
+| `list_schemas` | SchemaTools | List schemas (keyword filter) |
+| `describe_view` | ViewTools | View SQL definition and metadata |
+| `list_triggers` | TriggerTools | List DML triggers (table/keyword filter) |
+| `describe_trigger` | TriggerTools | Trigger definition and metadata |
+| `get_object_definition` | ObjectDefinitionTools | SQL definition of any programmable object |
 
 ### Test Structure
 

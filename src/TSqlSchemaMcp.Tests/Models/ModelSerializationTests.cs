@@ -318,4 +318,170 @@ public class ModelSerializationTests
         Assert.Null(deserialized.ClusteredIndex);
         Assert.Empty(deserialized.UniqueConstraints);
     }
+
+    [Fact]
+    public void SchemaInfo_RoundTripsJsonCorrectly()
+    {
+        var original = new SchemaInfo
+        {
+            SchemaName = "sales",
+            SchemaOwner = "dbo"
+        };
+
+        var json = JsonSerializer.Serialize(original, JsonOptions);
+        var deserialized = JsonSerializer.Deserialize<SchemaInfo>(json, JsonOptions)!;
+
+        Assert.Equal(original.SchemaName, deserialized.SchemaName);
+        Assert.Equal(original.SchemaOwner, deserialized.SchemaOwner);
+    }
+
+    [Fact]
+    public void ViewDefinitionInfo_RoundTripsJsonCorrectly()
+    {
+        var original = new ViewDefinitionInfo
+        {
+            SchemaName = "dbo",
+            ViewName = "ActiveProducts",
+            CreateDate = new DateTime(2024, 1, 15, 10, 30, 0),
+            ModifyDate = new DateTime(2024, 6, 20, 14, 0, 0),
+            IsSchemabound = true,
+            Definition = "CREATE VIEW [dbo].[ActiveProducts] AS SELECT * FROM Products WHERE IsActive = 1"
+        };
+
+        var json = JsonSerializer.Serialize(original, JsonOptions);
+        var deserialized = JsonSerializer.Deserialize<ViewDefinitionInfo>(json, JsonOptions)!;
+
+        Assert.Equal(original.SchemaName, deserialized.SchemaName);
+        Assert.Equal(original.ViewName, deserialized.ViewName);
+        Assert.Equal(original.CreateDate, deserialized.CreateDate);
+        Assert.Equal(original.ModifyDate, deserialized.ModifyDate);
+        Assert.Equal(original.IsSchemabound, deserialized.IsSchemabound);
+        Assert.Equal(original.Definition, deserialized.Definition);
+    }
+
+    [Fact]
+    public void ViewDefinitionInfo_NullDefinition_RoundTripsCorrectly()
+    {
+        var original = new ViewDefinitionInfo
+        {
+            SchemaName = "dbo",
+            ViewName = "EncryptedView",
+            CreateDate = new DateTime(2024, 3, 1),
+            ModifyDate = new DateTime(2024, 3, 1),
+            IsSchemabound = false,
+            Definition = null
+        };
+
+        var json = JsonSerializer.Serialize(original, JsonOptions);
+        var deserialized = JsonSerializer.Deserialize<ViewDefinitionInfo>(json, JsonOptions)!;
+
+        Assert.Null(deserialized.Definition);
+    }
+
+    [Fact]
+    public void TriggerInfo_RoundTripsJsonCorrectly()
+    {
+        var original = new TriggerInfo
+        {
+            TriggerName = "trg_Orders_Insert",
+            SchemaName = "dbo",
+            TableName = "Orders",
+            TriggerType = "AFTER",
+            Events = "INSERT",
+            IsEnabled = true
+        };
+
+        var json = JsonSerializer.Serialize(original, JsonOptions);
+        var deserialized = JsonSerializer.Deserialize<TriggerInfo>(json, JsonOptions)!;
+
+        Assert.Equal(original.TriggerName, deserialized.TriggerName);
+        Assert.Equal(original.SchemaName, deserialized.SchemaName);
+        Assert.Equal(original.TableName, deserialized.TableName);
+        Assert.Equal(original.TriggerType, deserialized.TriggerType);
+        Assert.Equal(original.Events, deserialized.Events);
+        Assert.Equal(original.IsEnabled, deserialized.IsEnabled);
+    }
+
+    [Fact]
+    public void TriggerDetailInfo_RoundTripsJsonCorrectly()
+    {
+        var original = new TriggerDetailInfo
+        {
+            TriggerName = "trg_Products_Update",
+            SchemaName = "dbo",
+            TableName = "Products",
+            TriggerType = "INSTEAD OF",
+            Events = "UPDATE, DELETE",
+            IsEnabled = false,
+            Definition = "CREATE TRIGGER [dbo].[trg_Products_Update] ON [dbo].[Products] INSTEAD OF UPDATE, DELETE AS BEGIN SET NOCOUNT ON; END"
+        };
+
+        var json = JsonSerializer.Serialize(original, JsonOptions);
+        var deserialized = JsonSerializer.Deserialize<TriggerDetailInfo>(json, JsonOptions)!;
+
+        Assert.Equal(original.TriggerName, deserialized.TriggerName);
+        Assert.Equal(original.SchemaName, deserialized.SchemaName);
+        Assert.Equal(original.TableName, deserialized.TableName);
+        Assert.Equal(original.TriggerType, deserialized.TriggerType);
+        Assert.Equal(original.Events, deserialized.Events);
+        Assert.Equal(original.IsEnabled, deserialized.IsEnabled);
+        Assert.Equal(original.Definition, deserialized.Definition);
+    }
+
+    [Fact]
+    public void TriggerDetailInfo_NullDefinition_RoundTripsCorrectly()
+    {
+        var original = new TriggerDetailInfo
+        {
+            TriggerName = "trg_Encrypted",
+            SchemaName = "dbo",
+            TableName = "Orders",
+            TriggerType = "AFTER",
+            Events = "INSERT",
+            IsEnabled = true,
+            Definition = null
+        };
+
+        var json = JsonSerializer.Serialize(original, JsonOptions);
+        var deserialized = JsonSerializer.Deserialize<TriggerDetailInfo>(json, JsonOptions)!;
+
+        Assert.Null(deserialized.Definition);
+    }
+
+    [Fact]
+    public void ObjectDefinitionInfo_RoundTripsJsonCorrectly()
+    {
+        var original = new ObjectDefinitionInfo
+        {
+            SchemaName = "dbo",
+            ObjectName = "GetOrders",
+            ObjectType = "PROCEDURE",
+            Definition = "CREATE PROCEDURE [dbo].[GetOrders] AS BEGIN SELECT * FROM Orders; END"
+        };
+
+        var json = JsonSerializer.Serialize(original, JsonOptions);
+        var deserialized = JsonSerializer.Deserialize<ObjectDefinitionInfo>(json, JsonOptions)!;
+
+        Assert.Equal(original.SchemaName, deserialized.SchemaName);
+        Assert.Equal(original.ObjectName, deserialized.ObjectName);
+        Assert.Equal(original.ObjectType, deserialized.ObjectType);
+        Assert.Equal(original.Definition, deserialized.Definition);
+    }
+
+    [Fact]
+    public void ObjectDefinitionInfo_NullDefinition_RoundTripsCorrectly()
+    {
+        var original = new ObjectDefinitionInfo
+        {
+            SchemaName = "dbo",
+            ObjectName = "EncryptedProc",
+            ObjectType = "PROCEDURE",
+            Definition = null
+        };
+
+        var json = JsonSerializer.Serialize(original, JsonOptions);
+        var deserialized = JsonSerializer.Deserialize<ObjectDefinitionInfo>(json, JsonOptions)!;
+
+        Assert.Null(deserialized.Definition);
+    }
 }
