@@ -1,0 +1,102 @@
+using System.ComponentModel;
+using System.Text.Json;
+using Dapper;
+using ModelContextProtocol.Server;
+using TSqlSchemaMcp.Models;
+using TSqlSchemaMcp.Services;
+
+namespace TSqlSchemaMcp.Tools;
+
+[McpServerToolType]
+public static class ProcedureTools
+{
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    internal const string DescribeProcedureParamsSql = """
+        SELECT
+            par.name         AS ParameterName,
+            par.parameter_id AS OrdinalPosition,
+            CASE
+                WHEN tp.name IN ('nvarchar','nchar','varchar','char','binary','varbinary')
+                    THEN tp.name + '(' + CASE WHEN par.max_length = -1 THEN 'max'
+                         WHEN tp.name IN ('nvarchar','nchar') THEN CAST(par.max_length/2 AS VARCHAR)
+                         ELSE CAST(par.max_length AS VARCHAR) END + ')'
+                WHEN tp.name IN ('decimal','numeric')
+                    THEN tp.name + '(' + CAST(par.[precision] AS VARCHAR) + ',' + CAST(par.scale AS VARCHAR) + ')'
+                WHEN tp.name IN ('datetime2','datetimeoffset','time')
+                    THEN tp.name + '(' + CAST(par.scale AS VARCHAR) + ')'
+                ELSE tp.name
+            END AS DataType,
+            par.is_output    AS IsOutput,
+            CAST(NULL AS BIT) AS HasDefault,
+            CAST(NULL AS NVARCHAR(4000)) AS DefaultValue,
+            CAST(ep.value AS NVARCHAR(4000)) AS [Description]
+        FROM sys.parameters par
+        INNER JOIN sys.types tp ON par.user_type_id = tp.user_type_id
+        INNER JOIN sys.procedures p ON par.object_id = p.object_id
+        INNER JOIN sys.schemas s ON p.schema_id = s.schema_id
+        LEFT JOIN sys.extended_properties ep
+            ON ep.major_id = par.object_id AND ep.minor_id = par.parameter_id
+            AND ep.class = 2 AND ep.name = 'MS_Description'
+        WHERE p.name = @ProcedureName
+          AND s.name = @SchemaName
+        ORDER BY par.parameter_id
+        """;
+
+    [McpServerTool(Name = "list_procedures", ReadOnly = true),
+     Description("List stored procedures in the database, optionally filtered by schema name and/or keyword in the procedure name.")]
+    public static async Task<string> ListProcedures(
+        DatabaseConnectionFactory dbFactory,
+        [Description("Optional schema name to filter by (e.g., 'dbo', 'sales'). Matching behavior follows the database collation.")]
+        string? schema = null,
+        [Description("Optional keyword to search in procedure names. Partial match using database collation rules.")]
+        string? keyword = null)
+    {
+        const string sql = """
+            SELECT
+                s.name           AS SchemaName,
+                p.name           AS ProcedureName,
+                p.create_date    AS CreateDate,
+                p.modify_date    AS ModifyDate,
+                CAST(ep.value AS NVARCHAR(4000)) AS [Description]
+            FROM sys.procedures p
+            INNER JOIN sys.schemas s ON p.schema_id = s.schema_id
+            LEFT JOIN sys.extended_properties ep
+                ON ep.major_id = p.object_id AND ep.minor_id = 0
+                AND ep.class = 1 AND ep.name = 'MS_Description'
+            WHERE (@Schema IS NULL OR s.name = @Schema)
+              AND (@Keyword IS NULL OR p.name LIKE '%' + @Keyword + '%')
+            ORDER BY s.name, p.name
+            """;
+
+        using var connection = dbFactory.CreateConnection();
+        var results = await connection.QueryAsync<ProcedureInfo>(sql, new { Schema = schema, Keyword = keyword });
+        return JsonSerializer.Serialize(results, JsonOptions);
+    }
+
+    [McpServerTool(Name = "describe_procedure", ReadOnly = true),
+     Description("Get parameter details for a stored procedure including name, data type, direction (input/output), and description. Default value metadata is not reliably available for T-SQL routines.")]
+    public static async Task<string> DescribeProcedure(
+        DatabaseConnectionFactory dbFactory,
+        [Description("Procedure name, optionally schema-qualified (e.g., 'GetOrders' or 'dbo.GetOrders').")]
+        string procedure)
+    {
+        if (!TableTools.TryParseTableName(procedure, out var schemaName, out var procedureName, out var error))
+            return JsonSerializer.Serialize(new { error }, JsonOptions);
+
+        const string existsSql = """
+            SELECT 1
+            FROM sys.procedures p
+            INNER JOIN sys.schemas s ON p.schema_id = s.schema_id
+            WHERE p.name = @ProcedureName AND s.name = @SchemaName
+            """;
+
+        using var connection = dbFactory.CreateConnection();
+
+        int? exists = await connection.QueryFirstOrDefaultAsync<int?>(existsSql, new { SchemaName = schemaName, ProcedureName = procedureName });
+        if (exists is null)
+            return JsonSerializer.Serialize(new { error = $"Stored procedure '{procedure}' not found." }, JsonOptions);
+
+        var results = await connection.QueryAsync<ParameterInfo>(DescribeProcedureParamsSql, new { SchemaName = schemaName, ProcedureName = procedureName });
+        return JsonSerializer.Serialize(results, JsonOptions);
+    }
+}
