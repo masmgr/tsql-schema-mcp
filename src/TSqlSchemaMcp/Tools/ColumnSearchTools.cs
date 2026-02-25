@@ -13,7 +13,7 @@ public static class ColumnSearchTools
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     [McpServerTool(Name = "search_columns", ReadOnly = true),
-     Description("Search for columns across all tables by name pattern. Useful for finding all columns containing a keyword like 'Customer', 'Email', 'Price', etc. Use top to limit the number of results.")]
+     Description("Search for columns across all tables by name keyword. Use this to find which tables contain a specific column pattern (e.g., 'Email', 'Price', 'CustomerID'). Returns schema, table, column name, data type, and description for each match.")]
     public static async Task<string> SearchColumns(
         DatabaseConnectionFactory dbFactory,
         [Description("Keyword to search for in column names. Partial match using database collation rules (e.g., 'customer' may find 'CustomerID', 'CustomerName', etc.).")]

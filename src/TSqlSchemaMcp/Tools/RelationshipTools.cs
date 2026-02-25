@@ -64,7 +64,7 @@ public static class RelationshipTools
         """;
 
     [McpServerTool(Name = "list_relationships", ReadOnly = true),
-     Description("Get all foreign key relationships for a table, both outgoing (this table references another) and incoming (another table references this table).")]
+     Description("Get all foreign key relationships for a specific table, both outgoing (this table references another) and incoming (another table references this table). Returns constraint names, column mappings, and cascade rules. Use count_relationships to get a database-wide overview instead.")]
     public static async Task<string> ListRelationships(
         DatabaseConnectionFactory dbFactory,
         [Description("Table name, optionally schema-qualified (e.g., 'Orders' or 'dbo.Orders').")]
@@ -106,7 +106,7 @@ public static class RelationshipTools
         """;
 
     [McpServerTool(Name = "count_relationships", ReadOnly = true),
-     Description("Count foreign key relationships per table across the database. Returns outgoing (this table references others), incoming (others reference this table), and total counts, sorted by incoming (referenced-by) count descending. Useful for identifying hub/central tables in the schema.")]
+     Description("Count foreign key relationships per table across the database. Returns outgoing, incoming, and total FK counts per table, sorted by incoming count descending. Use this to identify hub/central tables or understand the overall schema topology. Use list_relationships for detailed FK column mappings of a specific table.")]
     public static async Task<string> CountRelationships(
         DatabaseConnectionFactory dbFactory,
         [Description("Optional schema name to filter by (e.g., 'dbo', 'sales'). Matching behavior follows the database collation.")]

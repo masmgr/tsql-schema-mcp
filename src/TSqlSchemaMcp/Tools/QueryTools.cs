@@ -13,7 +13,7 @@ public static class QueryTools
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     [McpServerTool(Name = "execute_select_query", ReadOnly = true),
-     Description("Execute a SELECT query against the database and return the results. Only SELECT statements are allowed; any data modification statements (INSERT, UPDATE, DELETE, etc.) are rejected. Results are limited to 100 rows by default.")]
+     Description("Execute a read-only SELECT query against the database and return the results as JSON. Only SELECT statements (including CTEs) are allowed; data modification is rejected. Use this to verify data, test queries, or retrieve specific rows. All other tools query only system catalog views, while this tool queries user data.")]
     public static async Task<string> ExecuteSelectQuery(
         DatabaseConnectionFactory dbFactory,
         [Description("The SELECT SQL query to execute. Only SELECT statements (including CTEs with WITH) are allowed. Semicolons are not permitted.")]

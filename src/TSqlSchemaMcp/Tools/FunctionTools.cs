@@ -45,7 +45,7 @@ public static class FunctionTools
         """;
 
     [McpServerTool(Name = "list_functions", ReadOnly = true),
-     Description("List user-defined functions in the database (scalar, inline table-valued, multi-statement table-valued), optionally filtered by schema name and/or keyword in the function name. Use top to limit the number of results.")]
+     Description("List user-defined functions (scalar, inline table-valued, multi-statement table-valued), optionally filtered by schema name and/or keyword. Returns function type and return type. Use describe_function for parameters, output columns, and dependencies.")]
     public static async Task<string> ListFunctions(
         DatabaseConnectionFactory dbFactory,
         [Description("Optional schema name to filter by (e.g., 'dbo', 'sales'). Matching behavior follows the database collation.")]
@@ -103,7 +103,7 @@ public static class FunctionTools
     }
 
     [McpServerTool(Name = "describe_function", ReadOnly = true),
-     Description("Get detailed information about a user-defined function including its type (scalar/table-valued), return type, parameter details, output columns for table-valued functions, and referenced objects (dependencies). Default value metadata is not reliably available for T-SQL routines.")]
+     Description("Get detailed information about a user-defined function: type (scalar/table-valued), return type, parameters, output columns for table-valued functions, and referenced objects (dependencies). Use get_object_definition to retrieve the full SQL source code.")]
     public static async Task<string> DescribeFunction(
         DatabaseConnectionFactory dbFactory,
         [Description("Function name, optionally schema-qualified (e.g., 'CalculateTotal' or 'dbo.CalculateTotal').")]

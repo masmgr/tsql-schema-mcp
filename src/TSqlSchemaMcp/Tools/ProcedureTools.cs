@@ -43,7 +43,7 @@ public static class ProcedureTools
         """;
 
     [McpServerTool(Name = "list_procedures", ReadOnly = true),
-     Description("List stored procedures in the database, optionally filtered by schema name and/or keyword in the procedure name. Use top to limit the number of results.")]
+     Description("List stored procedures in the database, optionally filtered by schema name and/or keyword. Returns schema, name, create/modify dates, and description. Use describe_procedure to see parameters and dependencies for a specific procedure.")]
     public static async Task<string> ListProcedures(
         DatabaseConnectionFactory dbFactory,
         [Description("Optional schema name to filter by (e.g., 'dbo', 'sales'). Matching behavior follows the database collation.")]
@@ -76,7 +76,7 @@ public static class ProcedureTools
     }
 
     [McpServerTool(Name = "describe_procedure", ReadOnly = true),
-     Description("Get parameter details and referenced objects (dependencies) for a stored procedure. Default value metadata is not reliably available for T-SQL routines.")]
+     Description("Get parameter details and referenced objects (dependencies) for a stored procedure. Returns parameter names, types, and direction (input/output). Use get_object_definition to retrieve the full SQL source code.")]
     public static async Task<string> DescribeProcedure(
         DatabaseConnectionFactory dbFactory,
         [Description("Procedure name, optionally schema-qualified (e.g., 'GetOrders' or 'dbo.GetOrders').")]

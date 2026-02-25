@@ -13,7 +13,7 @@ public static class SchemaTools
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     [McpServerTool(Name = "list_schemas", ReadOnly = true),
-     Description("List all schemas in the database, optionally filtered by keyword in the schema name. Returns schema name and owner. Use top to limit the number of results.")]
+     Description("List all schemas in the database, optionally filtered by keyword. Returns schema name and owner. Use this to discover available schemas before filtering list_tables or other tools by schema name.")]
     public static async Task<string> ListSchemas(
         DatabaseConnectionFactory dbFactory,
         [Description("Optional keyword to search in schema names. Partial match using database collation rules.")]

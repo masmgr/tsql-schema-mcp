@@ -34,7 +34,7 @@ public static class ObjectDefinitionTools
         """;
 
     [McpServerTool(Name = "get_object_definition", ReadOnly = true),
-     Description("Get the SQL definition of any programmable database object (view, stored procedure, function, or trigger). Returns the object type and full CREATE statement. Use maxLines to limit large definitions.")]
+     Description("Get the SQL definition of any programmable object (view, stored procedure, function, or trigger) by name. Returns the object type and full CREATE statement. Use this when you only need the source code without metadata or dependencies. For richer metadata, use describe_view, describe_procedure, describe_function, or describe_trigger instead.")]
     public static async Task<string> GetObjectDefinition(
         DatabaseConnectionFactory dbFactory,
         [Description("Object name, optionally schema-qualified (e.g., 'MyView' or 'dbo.MyProcedure' or 'sales.CalculateTotal').")]

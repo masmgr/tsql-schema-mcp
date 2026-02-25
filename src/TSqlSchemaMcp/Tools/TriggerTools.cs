@@ -63,7 +63,7 @@ public static class TriggerTools
         """;
 
     [McpServerTool(Name = "list_triggers", ReadOnly = true),
-     Description("List DML triggers in the database. Optionally filter by table name, schema name, and/or keyword in the trigger name. Use top to limit the number of results.")]
+     Description("List DML triggers in the database. Optionally filter by table, schema, and/or keyword. Returns trigger name, parent table, type (AFTER/INSTEAD OF), events (INSERT/UPDATE/DELETE), and enabled status. Use describe_trigger for the full SQL definition.")]
     public static async Task<string> ListTriggers(
         DatabaseConnectionFactory dbFactory,
         [Description("Optional table name, optionally schema-qualified (e.g., 'Orders' or 'dbo.Orders'). When provided, lists only triggers on that table.")]
@@ -92,7 +92,7 @@ public static class TriggerTools
     }
 
     [McpServerTool(Name = "describe_trigger", ReadOnly = true),
-     Description("Get the SQL definition, metadata, and referenced objects (dependencies) of a DML trigger. Use maxLines to limit large definitions.")]
+     Description("Get the SQL definition, metadata, and referenced objects (dependencies) of a DML trigger. Returns type, events, enabled status, and full CREATE TRIGGER statement. Use maxLines to limit large definitions.")]
     public static async Task<string> DescribeTrigger(
         DatabaseConnectionFactory dbFactory,
         [Description("Trigger name, optionally schema-qualified (e.g., 'trg_Orders_Insert' or 'dbo.trg_Orders_Insert'). The schema refers to the parent table's schema.")]

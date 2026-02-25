@@ -29,7 +29,7 @@ public static class ViewTools
         """;
 
     [McpServerTool(Name = "describe_view", ReadOnly = true),
-     Description("Get the SQL definition, metadata, and referenced objects (dependencies) of a view. Use describe_table or describe_columns for column information. Use maxLines to limit large definitions.")]
+     Description("Get the SQL definition, metadata, and referenced objects (dependencies) of a view. For view column information, use describe_table or describe_columns with the view name. Use maxLines to limit large definitions, or get_object_definition for a lightweight definition-only response.")]
     public static async Task<string> DescribeView(
         DatabaseConnectionFactory dbFactory,
         [Description("View name, optionally schema-qualified (e.g., 'ActiveProducts' or 'dbo.ActiveProducts').")]

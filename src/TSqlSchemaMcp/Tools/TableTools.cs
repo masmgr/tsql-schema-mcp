@@ -52,7 +52,7 @@ public static class TableTools
         """;
 
     [McpServerTool(Name = "list_tables", ReadOnly = true),
-     Description("List tables and views in the database, optionally filtered by schema name and/or keyword in the table name. Matching behavior follows the database collation. Use top to limit the number of results.")]
+     Description("List tables and views in the database, optionally filtered by schema name and/or keyword. Returns schema, name, type (BASE TABLE or VIEW), row count, and description. Start here to discover available tables before using describe_table or describe_columns.")]
     public static async Task<string> ListTables(
         DatabaseConnectionFactory dbFactory,
         [Description("Optional schema name to filter by (e.g., 'dbo', 'sales'). Matching behavior follows the database collation.")]
@@ -157,7 +157,7 @@ public static class TableTools
         """;
 
     [McpServerTool(Name = "describe_table", ReadOnly = true),
-     Description("Get a table summary optimized for SQL query generation and review: column names/types/nullability, primary key, clustered index, and unique constraints.")]
+     Description("Get a compact table summary for SQL query writing: column names/types/nullability, primary key, clustered index, and unique constraints. Prefer this when writing JOINs or WHERE clauses. For defaults, identity, computed columns, or extended properties, use describe_columns instead.")]
     public static async Task<string> DescribeTable(
         DatabaseConnectionFactory dbFactory,
         [Description("Table name, optionally schema-qualified (e.g., 'Orders' or 'dbo.Orders' or 'sales.OrderDetails').")]
@@ -200,7 +200,7 @@ public static class TableTools
     }
 
     [McpServerTool(Name = "describe_columns", ReadOnly = true),
-     Description("Get detailed column information for a table including data types, nullability, primary keys, defaults, identity, computed columns, and descriptions.")]
+     Description("Get full column details for a table: data types, nullability, primary keys, default values, identity, computed columns, and extended property descriptions. Use this when you need more detail than describe_table provides, such as default constraints or column-level documentation.")]
     public static async Task<string> DescribeColumns(
         DatabaseConnectionFactory dbFactory,
         [Description("Table name, optionally schema-qualified (e.g., 'Orders' or 'dbo.Orders' or 'sales.OrderDetails').")]

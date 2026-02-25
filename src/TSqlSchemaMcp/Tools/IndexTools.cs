@@ -13,7 +13,7 @@ public static class IndexTools
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     [McpServerTool(Name = "list_indexes", ReadOnly = true),
-     Description("Get all indexes on a table including key columns, included columns, uniqueness, type (clustered/nonclustered), and filter expression.")]
+     Description("Get all indexes on a table: key columns, included columns, uniqueness, type (clustered/nonclustered), and filter expression. Use this for query performance analysis. For a quick primary key and clustered index summary, describe_table is more compact.")]
     public static async Task<string> ListIndexes(
         DatabaseConnectionFactory dbFactory,
         [Description("Table name, optionally schema-qualified (e.g., 'Orders' or 'dbo.Orders').")]
