@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
 using ModelContextProtocol.Server;
+using TSqlSchemaMcp.Helpers;
 using TSqlSchemaMcp.Models;
 using TSqlSchemaMcp.Services;
 
@@ -16,7 +17,9 @@ public static class IndexTools
     public static async Task<string> ListIndexes(
         DatabaseConnectionFactory dbFactory,
         [Description("Table name, optionally schema-qualified (e.g., 'Orders' or 'dbo.Orders').")]
-        string table)
+        string table,
+        [Description("Optional maximum number of results to return.")]
+        int? top = null)
     {
         if (!TableTools.TryParseTableName(table, out var schemaName, out var tableName, out var error))
             return JsonSerializer.Serialize(new { error }, JsonOptions);
@@ -54,12 +57,12 @@ public static class IndexTools
             INNER JOIN sys.schemas s ON t.schema_id = s.schema_id
             WHERE t.name = @TableName
               AND s.name = @SchemaName
-              AND i.type > 0
+              AND i.type > 0 -- exclude heaps (type 0)
             ORDER BY i.is_primary_key DESC, i.name
             """;
 
         using var connection = dbFactory.CreateConnection();
         var results = await connection.SafeQueryAsync<IndexInfo>(sql, new { SchemaName = schemaName, TableName = tableName });
-        return JsonSerializer.Serialize(results, JsonOptions);
+        return ResultLimiter.Serialize(results, top, JsonOptions);
     }
 }

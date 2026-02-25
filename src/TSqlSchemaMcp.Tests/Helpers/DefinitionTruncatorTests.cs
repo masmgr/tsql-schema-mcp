@@ -88,4 +88,28 @@ public class DefinitionTruncatorTests
         Assert.Equal(6, totalLines);
         Assert.True(isTruncated);
     }
+
+    [Fact]
+    public void Should_handle_crlf_line_endings()
+    {
+        string definition = "line1\r\nline2\r\nline3\r\nline4";
+
+        var (result, totalLines, isTruncated) = DefinitionTruncator.Truncate(definition, 2);
+
+        Assert.Equal("line1\nline2", result);
+        Assert.Equal(4, totalLines);
+        Assert.True(isTruncated);
+    }
+
+    [Fact]
+    public void Should_not_truncate_crlf_within_limit()
+    {
+        string definition = "line1\r\nline2\r\nline3";
+
+        var (result, totalLines, isTruncated) = DefinitionTruncator.Truncate(definition, 3);
+
+        Assert.Equal(definition, result);
+        Assert.Equal(3, totalLines);
+        Assert.False(isTruncated);
+    }
 }

@@ -54,6 +54,7 @@ Operates as an MCP server over the stdio transport, providing read-only SQL Serv
 |-----------|-------|-------------|
 | `list_tables` | TableTools | List tables and views (schema/keyword/top filter) |
 | `describe_table` | TableTools | Column details (type, PK, default value, extended properties, etc.) |
+| `describe_columns` | TableTools | Detailed column information (defaults, identity, computed, extended properties) |
 | `list_relationships` | RelationshipTools | Foreign key relationships (bidirectional) |
 | `count_relationships` | RelationshipTools | Count FK relationships per table (schema/keyword/minCount/top filter) |
 | `list_indexes` | IndexTools | Index information |

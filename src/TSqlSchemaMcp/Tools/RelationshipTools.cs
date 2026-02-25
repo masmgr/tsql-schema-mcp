@@ -68,14 +68,16 @@ public static class RelationshipTools
     public static async Task<string> ListRelationships(
         DatabaseConnectionFactory dbFactory,
         [Description("Table name, optionally schema-qualified (e.g., 'Orders' or 'dbo.Orders').")]
-        string table)
+        string table,
+        [Description("Optional maximum number of results to return.")]
+        int? top = null)
     {
         if (!TableTools.TryParseTableName(table, out var schemaName, out var tableName, out var error))
             return JsonSerializer.Serialize(new { error }, JsonOptions);
 
         using var connection = dbFactory.CreateConnection();
         var results = await connection.SafeQueryAsync<RelationshipInfo>(ListRelationshipsSql, new { SchemaName = schemaName, TableName = tableName });
-        return JsonSerializer.Serialize(results, JsonOptions);
+        return ResultLimiter.Serialize(results, top, JsonOptions);
     }
 
     internal const string CountRelationshipsSql = """

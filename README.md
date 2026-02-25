@@ -23,6 +23,7 @@ Enables AI assistants to browse database table structures, relationships, indexe
 | `list_triggers` | List DML triggers (optionally filtered by table, schema, keyword, and `top` for result limiting) |
 | `describe_trigger` | Trigger definition and metadata (type, events, enabled status, SQL definition; supports `maxLines` for definition truncation) |
 | `get_object_definition` | SQL definition of any programmable object (view, procedure, function, trigger; supports `maxLines` for definition truncation) |
+| `execute_select_query` | Execute a read-only SELECT query against the database (supports `maxRows` for result limiting and `timeout` for query timeout; uses transaction rollback for safety) |
 
 ## Installation
 
@@ -162,7 +163,9 @@ src/TSqlSchemaMcp/
 │   └── ObjectDefinitionInfo.cs
 ├── Helpers/                           # Shared utilities
 │   ├── DefinitionTruncator.cs
-│   └── ResultLimiter.cs
+│   ├── ResultLimiter.cs
+│   ├── SelectQueryValidator.cs
+│   └── DependencySql.cs
 ├── Services/
 │   ├── DatabaseConnectionFactory.cs   # DB connection factory
 │   └── DbConnectionExtensions.cs      # Exception-sanitized DB queries
@@ -176,7 +179,8 @@ src/TSqlSchemaMcp/
     ├── SchemaTools.cs
     ├── ViewTools.cs
     ├── TriggerTools.cs
-    └── ObjectDefinitionTools.cs
+    ├── ObjectDefinitionTools.cs
+    └── QueryTools.cs
 ```
 
 ## Dependencies

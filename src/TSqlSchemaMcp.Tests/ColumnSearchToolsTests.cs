@@ -10,6 +10,8 @@ public class ColumnSearchToolsTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
+    [InlineData("\t")]
+    [InlineData("\n")]
     public async Task SearchColumns_NullOrWhitespaceKeyword_ReturnsError(string? keyword)
     {
         var dbFactory = new DatabaseConnectionFactory("Server=localhost;Database=Test");

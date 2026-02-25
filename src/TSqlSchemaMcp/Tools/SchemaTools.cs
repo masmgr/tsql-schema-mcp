@@ -27,7 +27,7 @@ public static class SchemaTools
                 dp.name          AS SchemaOwner
             FROM sys.schemas s
             INNER JOIN sys.database_principals dp ON s.principal_id = dp.principal_id
-            WHERE s.schema_id < 16384
+            WHERE s.schema_id < 16384 -- exclude system schemas (IDs 16384+ are system-reserved)
               AND s.name NOT IN ('sys', 'INFORMATION_SCHEMA', 'guest')
               AND (@Keyword IS NULL OR s.name LIKE '%' + @Keyword + '%')
             ORDER BY s.name
