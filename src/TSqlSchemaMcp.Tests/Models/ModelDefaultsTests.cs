@@ -236,4 +236,16 @@ public class ModelDefaultsTests
         Assert.Equal("", info.ObjectType);
         Assert.Null(info.Definition);
     }
+
+    [Fact]
+    public void RelationshipCount_DefaultValues_AreCorrect()
+    {
+        var info = new RelationshipCount();
+
+        Assert.Equal("", info.SchemaName);
+        Assert.Equal("", info.TableName);
+        Assert.Equal(0, info.OutgoingCount);
+        Assert.Equal(0, info.IncomingCount);
+        Assert.Equal(0, info.TotalCount);
+    }
 }

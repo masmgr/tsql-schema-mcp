@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
 using ModelContextProtocol.Server;
+using TSqlSchemaMcp.Helpers;
 using TSqlSchemaMcp.Models;
 using TSqlSchemaMcp.Services;
 
@@ -75,5 +76,49 @@ public static class RelationshipTools
         using var connection = dbFactory.CreateConnection();
         var results = await connection.SafeQueryAsync<RelationshipInfo>(ListRelationshipsSql, new { SchemaName = schemaName, TableName = tableName });
         return JsonSerializer.Serialize(results, JsonOptions);
+    }
+
+    internal const string CountRelationshipsSql = """
+        SELECT
+            s.name AS SchemaName,
+            t.name AS TableName,
+            ISNULL(outgoing.cnt, 0) AS OutgoingCount,
+            ISNULL(incoming.cnt, 0) AS IncomingCount,
+            ISNULL(outgoing.cnt, 0) + ISNULL(incoming.cnt, 0) AS TotalCount
+        FROM sys.tables t
+        INNER JOIN sys.schemas s ON t.schema_id = s.schema_id
+        LEFT JOIN (
+            SELECT fk.parent_object_id, COUNT(DISTINCT fk.object_id) AS cnt
+            FROM sys.foreign_keys fk
+            GROUP BY fk.parent_object_id
+        ) outgoing ON t.object_id = outgoing.parent_object_id
+        LEFT JOIN (
+            SELECT fk.referenced_object_id, COUNT(DISTINCT fk.object_id) AS cnt
+            FROM sys.foreign_keys fk
+            GROUP BY fk.referenced_object_id
+        ) incoming ON t.object_id = incoming.referenced_object_id
+        WHERE (@Schema IS NULL OR s.name = @Schema)
+          AND (@Keyword IS NULL OR t.name LIKE '%' + @Keyword + '%')
+          AND (@MinCount IS NULL OR ISNULL(outgoing.cnt, 0) + ISNULL(incoming.cnt, 0) >= @MinCount)
+        ORDER BY IncomingCount DESC, TotalCount DESC, SchemaName, TableName
+        """;
+
+    [McpServerTool(Name = "count_relationships", ReadOnly = true),
+     Description("Count foreign key relationships per table across the database. Returns outgoing (this table references others), incoming (others reference this table), and total counts, sorted by incoming (referenced-by) count descending. Useful for identifying hub/central tables in the schema.")]
+    public static async Task<string> CountRelationships(
+        DatabaseConnectionFactory dbFactory,
+        [Description("Optional schema name to filter by (e.g., 'dbo', 'sales'). Matching behavior follows the database collation.")]
+        string? schema = null,
+        [Description("Optional keyword to search in table names. Partial match using database collation rules.")]
+        string? keyword = null,
+        [Description("Optional minimum total relationship count to include a table (e.g., 1 to exclude isolated tables).")]
+        int? minCount = null,
+        [Description("Optional maximum number of results to return.")]
+        int? top = null)
+    {
+        using var connection = dbFactory.CreateConnection();
+        var results = await connection.SafeQueryAsync<RelationshipCount>(
+            CountRelationshipsSql, new { Schema = schema, Keyword = keyword, MinCount = minCount });
+        return ResultLimiter.Serialize(results, top, JsonOptions);
     }
 }

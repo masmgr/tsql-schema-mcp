@@ -150,4 +150,31 @@ public class ToolSqlRegressionTests
         Assert.Contains("sys.sql_modules m", ObjectDefinitionTools.GetObjectDefinitionSql);
         Assert.Contains("sys.objects o", ObjectDefinitionTools.GetObjectDefinitionSql);
     }
+
+    [Fact]
+    public void CountRelationshipsSql_CountsBothDirections()
+    {
+        Assert.Contains("sys.foreign_keys fk", RelationshipTools.CountRelationshipsSql);
+        Assert.Contains("parent_object_id", RelationshipTools.CountRelationshipsSql);
+        Assert.Contains("referenced_object_id", RelationshipTools.CountRelationshipsSql);
+    }
+
+    [Fact]
+    public void CountRelationshipsSql_OrdersByIncomingCountDescending()
+    {
+        Assert.Contains("ORDER BY IncomingCount DESC", RelationshipTools.CountRelationshipsSql);
+    }
+
+    [Fact]
+    public void CountRelationshipsSql_SupportsSchemAndKeywordFilters()
+    {
+        Assert.Contains("@Schema IS NULL OR s.name = @Schema", RelationshipTools.CountRelationshipsSql);
+        Assert.Contains("@Keyword IS NULL OR t.name LIKE", RelationshipTools.CountRelationshipsSql);
+    }
+
+    [Fact]
+    public void CountRelationshipsSql_SupportsMinCountFilter()
+    {
+        Assert.Contains("@MinCount IS NULL OR", RelationshipTools.CountRelationshipsSql);
+    }
 }

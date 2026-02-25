@@ -11,6 +11,7 @@ Enables AI assistants to browse database table structures, relationships, indexe
 | `describe_table` | Table summary for SQL query generation and review (column names/types/nullability, primary key, clustered index, unique constraints) |
 | `describe_columns` | Detailed column information for a table or view (data type, nullability, primary key, defaults, identity, computed columns, extended properties) |
 | `list_relationships` | Foreign key relationships for a table (both referencing and referenced directions) |
+| `count_relationships` | Count foreign key relationships per table (outgoing/incoming/total, sorted by total descending; filterable by schema, keyword, minCount, and `top`) |
 | `list_indexes` | Index information for a table (clustered/non-clustered, PK, uniqueness, key columns, included columns, filter expression) |
 | `search_columns` | Keyword search for column names across all tables (supports `top` for result limiting) |
 | `list_procedures` | List stored procedures (filterable by schema name, keyword, and `top` for result limiting; collation follows database collation) |
@@ -146,6 +147,7 @@ src/TSqlSchemaMcp/
 │   ├── TableInfo.cs
 │   ├── ColumnInfo.cs
 │   ├── RelationshipInfo.cs
+│   ├── RelationshipCount.cs
 │   ├── IndexInfo.cs
 │   ├── ColumnSearchResult.cs
 │   ├── ProcedureInfo.cs
