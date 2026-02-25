@@ -12,7 +12,7 @@
 
     <!-- NuGet Package Metadata -->
     <PackageId>TSqlSchemaMcp</PackageId>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Authors>masmgr</Authors>
     <Description>An MCP server that provides SQL Server schema information to AI assistants.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

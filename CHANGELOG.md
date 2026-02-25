@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-02-25
+
+### Added
+
+- `execute_select_query` tool for read-only SELECT query execution with maxRows/timeout parameters
+- `count_relationships` tool for counting FK relationships per table with schema/keyword/minCount/top filter
+- Dependency information (referenced objects) to `describe_procedure`, `describe_function`, `describe_view`, `describe_trigger`
+- ServerInfo declaration in MCP server initialization
+- `SelectQueryValidator` for safe SELECT query validation
+
+### Changed
+
+- Improved MCP tool descriptions for better LLM tool selection
+- Improved SELECT query validation and execution performance
+- CRLF handling improvements in `DefinitionTruncator`
+
+### Fixed
+
+- `top` parameter handling in `IndexTools`, `RelationshipTools`, `SchemaTools`
+
 ## [0.2.0] - 2026-02-25
 
 ### Added
