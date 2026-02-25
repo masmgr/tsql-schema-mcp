@@ -30,6 +30,8 @@ public class SelectQueryValidatorTests
     [InlineData("SELECT DeletedFlag FROM t")]
     [InlineData("SELECT * FROM MergedRecords")]
     [InlineData("SELECT * FROM t WHERE Description LIKE '%into%'")]
+    [InlineData("SELECT ';' AS SemicolonLiteral")]
+    [InlineData("SELECT 'abc;def' AS SemicolonLiteral")]
     [InlineData("SELECT * FROM t ORDER BY col1")]
     [InlineData("SELECT COUNT(*) FROM t GROUP BY col1 HAVING COUNT(*) > 1")]
     public void Validate_ValidQueries_ReturnsTrue(string query)
@@ -195,6 +197,24 @@ public class SelectQueryValidatorTests
         string result = SelectQueryValidator.StripComments(sql);
 
         Assert.Contains("it''s -- fine", result);
+    }
+
+    // --- ContainsSemicolonOutsideStringLiteral テスト ---
+
+    [Fact]
+    public void ContainsSemicolonOutsideStringLiteral_SemicolonInStringLiteral_ReturnsFalse()
+    {
+        bool contains = SelectQueryValidator.ContainsSemicolonOutsideStringLiteral("SELECT 'abc;def' AS X");
+
+        Assert.False(contains);
+    }
+
+    [Fact]
+    public void ContainsSemicolonOutsideStringLiteral_StatementTerminator_ReturnsTrue()
+    {
+        bool contains = SelectQueryValidator.ContainsSemicolonOutsideStringLiteral("SELECT 1;");
+
+        Assert.True(contains);
     }
 
     // --- FindDangerousKeyword テスト ---

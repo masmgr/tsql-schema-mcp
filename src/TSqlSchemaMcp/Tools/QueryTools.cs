@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Data;
+using System.Data.Common;
 using System.Text.Json;
 using ModelContextProtocol.Server;
 using TSqlSchemaMcp.Helpers;
@@ -33,11 +34,28 @@ public static class QueryTools
         try
         {
             using var connection = dbFactory.CreateConnection();
-            connection.Open();
+            if (connection is DbConnection dbConnection)
+            {
+                await dbConnection.OpenAsync();
+            }
+            else
+            {
+                connection.Open();
+            }
 
             using var transaction = connection.BeginTransaction(IsolationLevel.ReadCommitted);
             try
             {
+                int rowFetchLimit = effectiveMaxRows == int.MaxValue
+                    ? int.MaxValue
+                    : effectiveMaxRows + 1;
+
+                await connection.SafeExecuteAsync(
+                    "SET ROWCOUNT @RowFetchLimit",
+                    new { RowFetchLimit = rowFetchLimit },
+                    transaction,
+                    effectiveTimeout);
+
                 IEnumerable<dynamic> results = await connection.SafeQueryDynamicAsync(
                     query, transaction, effectiveTimeout);
 
@@ -75,6 +93,18 @@ public static class QueryTools
             }
             finally
             {
+                try
+                {
+                    await connection.SafeExecuteAsync(
+                        "SET ROWCOUNT 0",
+                        transaction: transaction,
+                        commandTimeout: effectiveTimeout);
+                }
+                catch (InvalidOperationException)
+                {
+                    // Best-effort reset. The connection is disposed after this request.
+                }
+
                 transaction.Rollback();
             }
         }

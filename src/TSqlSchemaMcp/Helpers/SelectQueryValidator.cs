@@ -18,7 +18,7 @@ internal static class SelectQueryValidator
 
         string stripped = StripComments(query.Trim());
 
-        if (stripped.Contains(';'))
+        if (ContainsSemicolonOutsideStringLiteral(stripped))
             return (false, "Query must not contain semicolons. Only a single SELECT statement is allowed.");
 
         string upper = stripped.TrimStart();
@@ -115,6 +115,44 @@ internal static class SelectQueryValidator
         }
 
         return result.ToString();
+    }
+
+    internal static bool ContainsSemicolonOutsideStringLiteral(string sql)
+    {
+        int i = 0;
+        bool inString = false;
+
+        while (i < sql.Length)
+        {
+            if (sql[i] == '\'')
+            {
+                if (inString)
+                {
+                    if (i + 1 < sql.Length && sql[i + 1] == '\'')
+                    {
+                        i += 2;
+                        continue;
+                    }
+
+                    inString = false;
+                    i++;
+                    continue;
+                }
+
+                inString = true;
+                i++;
+                continue;
+            }
+
+            if (!inString && sql[i] == ';')
+            {
+                return true;
+            }
+
+            i++;
+        }
+
+        return false;
     }
 
     internal static string? FindDangerousKeyword(string sql, string[] keywords)

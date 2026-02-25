@@ -52,4 +52,23 @@ internal static class DbConnectionExtensions
                 $"A database error occurred: {ex.Message}");
         }
     }
+
+    internal static async Task<int> SafeExecuteAsync(
+        this IDbConnection connection, string sql, object? param = null,
+        IDbTransaction? transaction = null, int commandTimeout = 30)
+    {
+        try
+        {
+            return await connection.ExecuteAsync(
+                sql,
+                param: param,
+                transaction: transaction,
+                commandTimeout: commandTimeout);
+        }
+        catch (DbException ex)
+        {
+            throw new InvalidOperationException(
+                $"A database error occurred: {ex.Message}");
+        }
+    }
 }

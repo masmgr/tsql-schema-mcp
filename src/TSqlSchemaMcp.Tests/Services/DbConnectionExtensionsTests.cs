@@ -46,6 +46,19 @@ public class DbConnectionExtensionsTests
         Assert.Null(ex.InnerException);
     }
 
+    [Fact]
+    public async Task SafeExecuteAsync_Should_rethrow_DbException_without_inner_exception()
+    {
+        var connection = new ThrowingDbConnection(
+            new FakeDbException("Permission denied."));
+
+        InvalidOperationException ex = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => connection.SafeExecuteAsync("SET ROWCOUNT 1"));
+
+        Assert.Contains("Permission denied.", ex.Message);
+        Assert.Null(ex.InnerException);
+    }
+
 #pragma warning disable RCS1194
     private sealed class FakeDbException(string message) : DbException(message);
 #pragma warning restore RCS1194
