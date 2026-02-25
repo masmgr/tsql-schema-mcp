@@ -3,14 +3,16 @@ using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using ModelContextProtocol.Protocol;
 using TSqlSchemaMcp.Services;
+
+string version = Assembly.GetExecutingAssembly()
+    .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+    ?? Assembly.GetExecutingAssembly().GetName().Version?.ToString()
+    ?? "unknown";
 
 if (args.Any(a => a is "--version" or "-v"))
 {
-    string version = Assembly.GetExecutingAssembly()
-        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-        ?? Assembly.GetExecutingAssembly().GetName().Version?.ToString()
-        ?? "unknown";
     Console.WriteLine(version);
     return;
 }
@@ -67,7 +69,14 @@ builder.Services.AddSingleton(new DatabaseConnectionFactory(
         "or pass --connection-string \"...\"")));
 
 builder.Services
-    .AddMcpServer()
+    .AddMcpServer(options =>
+    {
+        options.ServerInfo = new Implementation
+        {
+            Name = "tsql-schema-mcp",
+            Version = version,
+        };
+    })
     .WithStdioServerTransport()
     .WithToolsFromAssembly();
 
