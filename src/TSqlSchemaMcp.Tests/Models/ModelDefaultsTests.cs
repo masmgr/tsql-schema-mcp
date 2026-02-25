@@ -142,6 +142,8 @@ public class ModelDefaultsTests
         Assert.NotNull(result.Parameters);
         Assert.Empty(result.Parameters);
         Assert.Null(result.Columns);
+        Assert.NotNull(result.Dependencies);
+        Assert.Empty(result.Dependencies);
     }
 
     [Fact]
@@ -197,6 +199,8 @@ public class ModelDefaultsTests
         Assert.Equal(default, info.ModifyDate);
         Assert.False(info.IsSchemabound);
         Assert.Null(info.Definition);
+        Assert.NotNull(info.Dependencies);
+        Assert.Empty(info.Dependencies);
     }
 
     [Fact]
@@ -224,6 +228,8 @@ public class ModelDefaultsTests
         Assert.Equal("", info.Events);
         Assert.False(info.IsEnabled);
         Assert.Null(info.Definition);
+        Assert.NotNull(info.Dependencies);
+        Assert.Empty(info.Dependencies);
     }
 
     [Fact]
@@ -247,5 +253,29 @@ public class ModelDefaultsTests
         Assert.Equal(0, info.OutgoingCount);
         Assert.Equal(0, info.IncomingCount);
         Assert.Equal(0, info.TotalCount);
+    }
+
+    [Fact]
+    public void ReferencedObject_DefaultValues_AreCorrect()
+    {
+        var info = new ReferencedObject();
+
+        Assert.Equal("", info.SchemaName);
+        Assert.Equal("", info.ObjectName);
+        Assert.Equal("", info.ObjectType);
+    }
+
+    [Fact]
+    public void ProcedureDetailResult_DefaultValues_AreCorrect()
+    {
+        var result = new ProcedureDetailResult();
+
+        Assert.Equal("", result.SchemaName);
+        Assert.Equal("", result.ProcedureName);
+        Assert.Null(result.Description);
+        Assert.NotNull(result.Parameters);
+        Assert.Empty(result.Parameters);
+        Assert.NotNull(result.Dependencies);
+        Assert.Empty(result.Dependencies);
     }
 }

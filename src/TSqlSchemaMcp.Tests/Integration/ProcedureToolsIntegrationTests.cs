@@ -38,8 +38,8 @@ public class ProcedureToolsIntegrationTests
 
         string json = await ProcedureTools.DescribeProcedure(dbFactory, "test_schema.__mcp_test_GetProductSummary");
 
-        var parameters = JsonSerializer.Deserialize<List<ParameterInfo>>(json)!;
-        Assert.Equal(3, parameters.Count);
+        var result = JsonSerializer.Deserialize<ProcedureDetailResult>(json)!;
+        Assert.Equal(3, result.Parameters.Count);
     }
 
     [IntegrationFact]
@@ -49,18 +49,18 @@ public class ProcedureToolsIntegrationTests
 
         string json = await ProcedureTools.DescribeProcedure(dbFactory, "test_schema.__mcp_test_GetProductSummary");
 
-        var parameters = JsonSerializer.Deserialize<List<ParameterInfo>>(json)!;
+        var result = JsonSerializer.Deserialize<ProcedureDetailResult>(json)!;
 
-        ParameterInfo input = parameters.First(p => p.ParameterName == "@ProductId");
+        ParameterInfo input = result.Parameters.First(p => p.ParameterName == "@ProductId");
         Assert.Equal("int", input.DataType);
         Assert.False(input.IsOutput);
         Assert.Equal(1, input.OrdinalPosition);
 
-        ParameterInfo totalOrders = parameters.First(p => p.ParameterName == "@TotalOrders");
+        ParameterInfo totalOrders = result.Parameters.First(p => p.ParameterName == "@TotalOrders");
         Assert.True(totalOrders.IsOutput);
         Assert.Equal(2, totalOrders.OrdinalPosition);
 
-        ParameterInfo totalQuantity = parameters.First(p => p.ParameterName == "@TotalQuantity");
+        ParameterInfo totalQuantity = result.Parameters.First(p => p.ParameterName == "@TotalQuantity");
         Assert.True(totalQuantity.IsOutput);
         Assert.Equal(3, totalQuantity.OrdinalPosition);
     }

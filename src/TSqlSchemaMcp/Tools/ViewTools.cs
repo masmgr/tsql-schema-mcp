@@ -29,7 +29,7 @@ public static class ViewTools
         """;
 
     [McpServerTool(Name = "describe_view", ReadOnly = true),
-     Description("Get the SQL definition and metadata of a view. Use describe_table or describe_columns for column information. Use maxLines to limit large definitions.")]
+     Description("Get the SQL definition, metadata, and referenced objects (dependencies) of a view. Use describe_table or describe_columns for column information. Use maxLines to limit large definitions.")]
     public static async Task<string> DescribeView(
         DatabaseConnectionFactory dbFactory,
         [Description("View name, optionally schema-qualified (e.g., 'ActiveProducts' or 'dbo.ActiveProducts').")]
@@ -47,6 +47,10 @@ public static class ViewTools
         if (result is null)
             return JsonSerializer.Serialize(new { error = $"View '{view}' not found." }, JsonOptions);
 
+        var dependencies = await connection.SafeQueryAsync<ReferencedObject>(
+            DependencySql.ReferencedObjectsSql, new { SchemaName = schemaName, ObjectName = viewName });
+        result.Dependencies = dependencies.ToList();
+
         if (maxLines is > 0 && result.Definition is not null)
         {
             var (definition, totalLines, isTruncated) = DefinitionTruncator.Truncate(result.Definition, maxLines.Value);
@@ -62,7 +66,8 @@ public static class ViewTools
                     Definition = definition,
                     Truncated = true,
                     TotalLines = totalLines,
-                    ReturnedLines = maxLines.Value
+                    ReturnedLines = maxLines.Value,
+                    result.Dependencies
                 }, JsonOptions);
             }
         }

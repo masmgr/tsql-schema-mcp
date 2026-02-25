@@ -9,4 +9,5 @@ public class TriggerDetailInfo
     public string Events { get; set; } = "";
     public bool IsEnabled { get; set; }
     public string? Definition { get; set; }
+    public List<ReferencedObject> Dependencies { get; set; } = new();
 }

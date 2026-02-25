@@ -76,7 +76,7 @@ public static class ProcedureTools
     }
 
     [McpServerTool(Name = "describe_procedure", ReadOnly = true),
-     Description("Get parameter details for a stored procedure including name, data type, direction (input/output), and description. Default value metadata is not reliably available for T-SQL routines.")]
+     Description("Get parameter details and referenced objects (dependencies) for a stored procedure. Default value metadata is not reliably available for T-SQL routines.")]
     public static async Task<string> DescribeProcedure(
         DatabaseConnectionFactory dbFactory,
         [Description("Procedure name, optionally schema-qualified (e.g., 'GetOrders' or 'dbo.GetOrders').")]
@@ -85,20 +85,39 @@ public static class ProcedureTools
         if (!TableTools.TryParseTableName(procedure, out var schemaName, out var procedureName, out var error))
             return JsonSerializer.Serialize(new { error }, JsonOptions);
 
-        const string existsSql = """
-            SELECT 1
+        const string metaSql = """
+            SELECT
+                s.name           AS SchemaName,
+                p.name           AS ProcedureName,
+                p.create_date    AS CreateDate,
+                p.modify_date    AS ModifyDate,
+                CAST(ep.value AS NVARCHAR(4000)) AS [Description]
             FROM sys.procedures p
             INNER JOIN sys.schemas s ON p.schema_id = s.schema_id
+            LEFT JOIN sys.extended_properties ep
+                ON ep.major_id = p.object_id AND ep.minor_id = 0
+                AND ep.class = 1 AND ep.name = 'MS_Description'
             WHERE p.name = @ProcedureName AND s.name = @SchemaName
             """;
 
         using var connection = dbFactory.CreateConnection();
 
-        int? exists = await connection.SafeQueryFirstOrDefaultAsync<int?>(existsSql, new { SchemaName = schemaName, ProcedureName = procedureName });
-        if (exists is null)
+        var meta = await connection.SafeQueryFirstOrDefaultAsync<ProcedureInfo>(metaSql, new { SchemaName = schemaName, ProcedureName = procedureName });
+        if (meta is null)
             return JsonSerializer.Serialize(new { error = $"Stored procedure '{procedure}' not found." }, JsonOptions);
 
-        var results = await connection.SafeQueryAsync<ParameterInfo>(DescribeProcedureParamsSql, new { SchemaName = schemaName, ProcedureName = procedureName });
-        return JsonSerializer.Serialize(results, JsonOptions);
+        var parameters = await connection.SafeQueryAsync<ParameterInfo>(DescribeProcedureParamsSql, new { SchemaName = schemaName, ProcedureName = procedureName });
+        var dependencies = await connection.SafeQueryAsync<ReferencedObject>(
+            DependencySql.ReferencedObjectsSql, new { SchemaName = schemaName, ObjectName = procedureName });
+
+        var result = new ProcedureDetailResult
+        {
+            SchemaName = meta.SchemaName,
+            ProcedureName = meta.ProcedureName,
+            Description = meta.Description,
+            Parameters = parameters.ToList(),
+            Dependencies = dependencies.ToList()
+        };
+        return JsonSerializer.Serialize(result, JsonOptions);
     }
 }

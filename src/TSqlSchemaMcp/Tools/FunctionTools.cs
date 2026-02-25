@@ -103,7 +103,7 @@ public static class FunctionTools
     }
 
     [McpServerTool(Name = "describe_function", ReadOnly = true),
-     Description("Get detailed information about a user-defined function including its type (scalar/table-valued), return type, parameter details, and output columns for table-valued functions. Default value metadata is not reliably available for T-SQL routines.")]
+     Description("Get detailed information about a user-defined function including its type (scalar/table-valued), return type, parameter details, output columns for table-valued functions, and referenced objects (dependencies). Default value metadata is not reliably available for T-SQL routines.")]
     public static async Task<string> DescribeFunction(
         DatabaseConnectionFactory dbFactory,
         [Description("Function name, optionally schema-qualified (e.g., 'CalculateTotal' or 'dbo.CalculateTotal').")]
@@ -200,6 +200,10 @@ public static class FunctionTools
             var columns = await connection.SafeQueryAsync<FunctionColumnInfo>(columnsSql, new { SchemaName = schemaName, FunctionName = functionName });
             result.Columns = columns.ToList();
         }
+
+        var dependencies = await connection.SafeQueryAsync<ReferencedObject>(
+            DependencySql.ReferencedObjectsSql, new { SchemaName = schemaName, ObjectName = functionName });
+        result.Dependencies = dependencies.ToList();
 
         return JsonSerializer.Serialize(result, JsonOptions);
     }

@@ -1,3 +1,4 @@
+using TSqlSchemaMcp.Helpers;
 using TSqlSchemaMcp.Tools;
 using Xunit;
 
@@ -176,5 +177,28 @@ public class ToolSqlRegressionTests
     public void CountRelationshipsSql_SupportsMinCountFilter()
     {
         Assert.Contains("@MinCount IS NULL OR", RelationshipTools.CountRelationshipsSql);
+    }
+
+    [Fact]
+    public void ReferencedObjectsSql_QueriesSqlExpressionDependencies()
+    {
+        Assert.Contains("sys.sql_expression_dependencies d", DependencySql.ReferencedObjectsSql);
+        Assert.Contains("OBJECT_OR_COLUMN", DependencySql.ReferencedObjectsSql);
+        Assert.Contains("referenced_minor_id = 0", DependencySql.ReferencedObjectsSql);
+    }
+
+    [Fact]
+    public void ReferencedObjectsSql_UsesDistinct()
+    {
+        Assert.Contains("SELECT DISTINCT", DependencySql.ReferencedObjectsSql);
+    }
+
+    [Fact]
+    public void ReferencedObjectsSql_MapsObjectTypes()
+    {
+        Assert.Contains("'USER_TABLE'", DependencySql.ReferencedObjectsSql);
+        Assert.Contains("'VIEW'", DependencySql.ReferencedObjectsSql);
+        Assert.Contains("'PROCEDURE'", DependencySql.ReferencedObjectsSql);
+        Assert.Contains("'SCALAR_FUNCTION'", DependencySql.ReferencedObjectsSql);
     }
 }

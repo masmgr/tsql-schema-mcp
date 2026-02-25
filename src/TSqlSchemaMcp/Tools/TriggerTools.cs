@@ -92,7 +92,7 @@ public static class TriggerTools
     }
 
     [McpServerTool(Name = "describe_trigger", ReadOnly = true),
-     Description("Get the SQL definition and metadata of a DML trigger. Use maxLines to limit large definitions.")]
+     Description("Get the SQL definition, metadata, and referenced objects (dependencies) of a DML trigger. Use maxLines to limit large definitions.")]
     public static async Task<string> DescribeTrigger(
         DatabaseConnectionFactory dbFactory,
         [Description("Trigger name, optionally schema-qualified (e.g., 'trg_Orders_Insert' or 'dbo.trg_Orders_Insert'). The schema refers to the parent table's schema.")]
@@ -110,6 +110,10 @@ public static class TriggerTools
         if (result is null)
             return JsonSerializer.Serialize(new { error = $"Trigger '{trigger}' not found." }, JsonOptions);
 
+        var dependencies = await connection.SafeQueryAsync<ReferencedObject>(
+            DependencySql.ReferencedObjectsSql, new { SchemaName = schemaName, ObjectName = triggerName });
+        result.Dependencies = dependencies.ToList();
+
         if (maxLines is > 0 && result.Definition is not null)
         {
             var (definition, totalLines, isTruncated) = DefinitionTruncator.Truncate(result.Definition, maxLines.Value);
@@ -126,7 +130,8 @@ public static class TriggerTools
                     Definition = definition,
                     Truncated = true,
                     TotalLines = totalLines,
-                    ReturnedLines = maxLines.Value
+                    ReturnedLines = maxLines.Value,
+                    result.Dependencies
                 }, JsonOptions);
             }
         }

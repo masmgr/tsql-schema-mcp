@@ -9,4 +9,5 @@ public class FunctionDetailResult
     public string? Description { get; set; }
     public List<ParameterInfo> Parameters { get; set; } = new();
     public List<FunctionColumnInfo>? Columns { get; set; }
+    public List<ReferencedObject> Dependencies { get; set; } = new();
 }
