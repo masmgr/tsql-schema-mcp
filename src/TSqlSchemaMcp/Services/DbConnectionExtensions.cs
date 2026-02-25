@@ -33,4 +33,23 @@ internal static class DbConnectionExtensions
                 $"A database error occurred: {ex.Message}");
         }
     }
+
+    internal static async Task<IEnumerable<dynamic>> SafeQueryDynamicAsync(
+        this IDbConnection connection, string sql,
+        IDbTransaction? transaction = null, int commandTimeout = 30)
+    {
+        try
+        {
+            return await connection.QueryAsync(
+                sql,
+                param: null,
+                transaction: transaction,
+                commandTimeout: commandTimeout);
+        }
+        catch (DbException ex)
+        {
+            throw new InvalidOperationException(
+                $"A database error occurred: {ex.Message}");
+        }
+    }
 }

@@ -66,6 +66,7 @@ Operates as an MCP server over the stdio transport, providing read-only SQL Serv
 | `list_triggers` | TriggerTools | List DML triggers (table/keyword/top filter) |
 | `describe_trigger` | TriggerTools | Trigger definition and metadata (maxLines truncation) |
 | `get_object_definition` | ObjectDefinitionTools | SQL definition of any programmable object (maxLines truncation) |
+| `execute_select_query` | QueryTools | Execute a read-only SELECT query (maxRows/timeout) |
 
 ### Test Structure
 

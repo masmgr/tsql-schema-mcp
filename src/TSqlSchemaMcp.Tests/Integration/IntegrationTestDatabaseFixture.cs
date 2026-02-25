@@ -218,6 +218,15 @@ public class IntegrationTestDatabaseFixture : IAsyncLifetime
             FROM test_schema.__mcp_test_OrderItems
             WHERE ProductId = @ProductId
         );
+        """,
+
+        // 12. テストデータ投入
+        """
+        INSERT INTO test_schema.__mcp_test_Products (ProductName, Price, TaxRate)
+        VALUES
+            (N'Widget', 10.00, 0.10),
+            (N'Gadget', 25.50, 0.08),
+            (N'Doohickey', 5.75, 0.10);
         """
     ];
 }
