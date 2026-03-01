@@ -1,5 +1,10 @@
 # TSqlSchemaMcp
 
+> **⚠️ Development Discontinued**
+>
+> This project has been discontinued. A more feature-complete alternative exists:
+> **[mssqlclient-mcp-server](https://github.com/aadversteeg/mssqlclient-mcp-server)**
+
 An MCP (Model Context Protocol) server that provides SQL Server schema information.
 Enables AI assistants to browse database table structures, relationships, indexes, stored procedures, user-defined functions, and more.
 
